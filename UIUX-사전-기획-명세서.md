@@ -284,7 +284,7 @@ Figma 프로토타입을 열면 카드 속 예시가 자동으로 반복된다. 
 
 ### 7.1 브랜드와 타이포그래피
 
-서비스명은 **UIlingo**, 슬로건은 **“매일 보는 UI, 정확한 이름으로.”**로 표기한다. 로고는 책 아이콘과 영문 워드마크를 함께 사용한다. [색상](https://www.figma.com/design/Ea81RCB0j9DBeF2OEJMPp5/UIlingo?node-id=9-1287)과 [텍스트 스타일](https://www.figma.com/design/Ea81RCB0j9DBeF2OEJMPp5/UIlingo?node-id=9-1364)을 기준으로 기존 전역 테마 변수와 공통 UI에 연결한다.
+서비스명은 **UIlingo**, 슬로건은 **“매일 보는 UI, 정확한 이름으로.”**로 표기한다. 로고는 책 아이콘과 영문 워드마크를 함께 사용한다. [색상](https://www.figma.com/design/Ea81RCB0j9DBeF2OEJMPp5/UIlingo?node-id=9-1287)과 [텍스트 스타일](https://www.figma.com/design/Ea81RCB0j9DBeF2OEJMPp5/UIlingo?node-id=9-1364)의 크기와 행간을 전역 테마와 공통 UI에 적용한다. 웹에서는 한글과 영문, 워드마크, 코드 표기에 Pretendard를 사용한다.
 
 | 역할 | 색상과 쓰임 |
 | --- | --- |
@@ -295,11 +295,11 @@ Figma 프로토타입을 열면 카드 속 예시가 자동으로 반복된다. 
 
 | 글꼴 | 크기/행간(px) | 쓰임 |
 | --- | --- | --- |
-| Noto Sans KR Bold | 48/64, 36/48, 26/36, 20/28 | 데스크톱 슬로건, 페이지 제목, 구역 제목, 세부 제목 |
-| Noto Sans KR Regular | 18/28, 16/26, 14/22 | 도입 문장, 본문, 보조 설명 |
-| Noto Sans KR Bold·Medium | 16/24, 14/22 · 12/18 | 기본·작은 레이블은 Bold, 분류 등 짧은 캡션은 Medium |
-| Geist Mono Medium | 15/24, 13/20 | 영문 용어, 경로와 짧은 기술 표기 |
-| Geist Bold | 26/32, 64/72 | 헤더 워드마크, 브랜드 소개용 타이틀 |
+| Pretendard Bold | 48/64, 36/48, 26/36, 20/28 | 데스크톱 슬로건, 페이지 제목, 구역 제목, 세부 제목 |
+| Pretendard Regular | 18/28, 16/26, 14/22 | 도입 문장, 본문, 보조 설명 |
+| Pretendard Bold·Medium | 16/24, 14/22 · 12/18 | 기본·작은 레이블은 Bold, 분류 등 짧은 캡션은 Medium |
+| Pretendard Medium | 15/24, 13/20 | 영문 용어, 경로와 짧은 기술 표기 |
+| Pretendard Bold | 26/32, 64/72 | 헤더 워드마크, 브랜드 소개용 타이틀 |
 
 ### 7.2 반응형 배치
 

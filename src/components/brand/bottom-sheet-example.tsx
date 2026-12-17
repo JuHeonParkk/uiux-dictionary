@@ -43,7 +43,7 @@ export function BottomSheetExample() {
           </span>
         </div>
       </div>
-      <div className="absolute top-[5.75rem] left-[17.75rem] grid w-max justify-items-end gap-2">
+      <div className="absolute top-[5.75rem] left-[17.75rem] grid w-max gap-2">
         <span className="type-label flex min-h-12 items-center gap-2 rounded-lg bg-mint px-4 text-ink">
           <ArrowLeft aria-hidden="true" size={18} />
           바텀 시트
