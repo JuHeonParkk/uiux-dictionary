@@ -41,3 +41,12 @@ npm run dev
 - `npm run typecheck`로 라우트 타입을 생성하고 TypeScript를 검사합니다.
 - `npm run build`로 프로덕션 빌드를 생성합니다.
 - 개발 서버를 종료한 뒤 `npm start`로 빌드 결과를 실행합니다.
+
+개발 서버가 실행 중일 때 다음 명령으로 반응형 배치, 한글 입력, 키보드 조작과 복사 피드백을 검사합니다. 복사 테스트는 별도의 모의 클립보드를 사용합니다.
+
+```powershell
+uv run --python 3.11 --with playwright==1.63.0 python -m playwright install chromium
+uv run --python 3.11 --with playwright==1.63.0 python tests/design_system.py --port 3000
+```
+
+로컬에 호환되는 Chromium이 있으면 설치 명령은 생략합니다. 개발 서버의 포트에 맞게 `--port` 값을 지정합니다.
