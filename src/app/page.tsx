@@ -1,11 +1,16 @@
+import { Palette } from "lucide-react";
 import { BottomSheetExample } from "@/components/brand/bottom-sheet-example";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Badge } from "@/components/ui/badge";
 
+const links = process.env.NODE_ENV === "development"
+  ? [{ label: "디자인 시스템", href: "/design-system", icon: Palette }]
+  : [];
+
 export default function Home() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader links={links} />
       <main id="main" tabIndex={-1} className="flex flex-1 items-center bg-midnight py-6 text-paper">
         <div className="page-width @container flex items-center justify-between gap-6">
           <div className="grid max-w-[616px] justify-items-start gap-6">
