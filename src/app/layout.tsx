@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "UI/UX 사전",
-  description: "화면에서 본 UI/UX 요소의 이름과 쓰임을 일상 표현으로 찾아보세요.",
+  title: {
+    default: "UIlingo | 개발자를 위한 UI/UX 사전",
+    template: "%s | UIlingo",
+  },
+  description: "일상 표현으로 UI 요소를 찾고, 비슷한 용어의 차이와 AI 요청문을 확인하세요.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );
 }

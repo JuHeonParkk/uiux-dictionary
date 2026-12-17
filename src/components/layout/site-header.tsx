@@ -1,0 +1,49 @@
+import { BookOpen, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+
+type NavigationItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  current?: boolean;
+};
+
+export function SiteHeader({ links = [] }: { links?: readonly NavigationItem[] }) {
+  return (
+    <header className="bg-background shadow-[inset_0_-1px_var(--color-cloud)]">
+      <a
+        href="#main"
+        className="sr-only bg-primary text-primary-foreground focus:not-sr-only focus:absolute focus:z-10 focus:rounded-md focus:p-4"
+      >
+        본문으로 건너뛰기
+      </a>
+      <div className="page-width flex min-h-16 flex-wrap items-center justify-between gap-2 md:min-h-20">
+        <Link
+          href="/"
+          translate="no"
+          className="type-wordmark inline-flex min-h-11 items-center gap-2 rounded-md transition-colors hover:text-primary"
+        >
+          <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground">
+            <BookOpen aria-hidden="true" size={24} />
+          </span>
+          UIlingo
+        </Link>
+        {links.length > 0 && (
+          <nav aria-label="주요 메뉴" className="flex flex-wrap gap-4 md:gap-6">
+            {links.map(({ href, label, icon: Icon, current }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={current ? "page" : undefined}
+                className="type-label-sm inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors hover:text-primary aria-current:text-primary md:type-label"
+              >
+                <Icon aria-hidden="true" size={18} className="hidden lg:block" />
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </div>
+    </header>
+  );
+}
