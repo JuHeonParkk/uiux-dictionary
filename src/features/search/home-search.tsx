@@ -1,0 +1,45 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useSyncExternalStore } from "react";
+import { SearchField } from "@/components/ui/search-field";
+import { termsHref } from "@/lib/search";
+
+const mobile = "(width < 48rem)";
+
+function subscribe(callback: () => void) {
+  const media = window.matchMedia(mobile);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
+export function HomeSearch({ examples }: { examples: string[] }) {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+  const compact = useSyncExternalStore(subscribe, () => window.matchMedia(mobile).matches, () => false);
+
+  return (
+    <div className="grid w-full min-w-0 gap-2">
+      <SearchField
+        label="용어 검색"
+        placeholder={compact ? "어떤 UI를 찾으세요?" : undefined}
+        value={query}
+        onValueChange={setQuery}
+        onSearch={() => router.push(termsHref(query))}
+      />
+      <ul aria-label="검색 예문" className="flex flex-wrap gap-2">
+        {examples.map((phrase, index) => (
+          <li key={phrase} className={index > 1 ? "hidden md:block" : undefined}>
+            <Link
+              className="type-small flex min-h-11 items-center rounded-full bg-inverse px-4 py-2 transition-colors hover:bg-selected hover:text-ink focus-visible:outline-focus-inverse"
+              href={termsHref(phrase)}
+            >
+              {phrase}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
