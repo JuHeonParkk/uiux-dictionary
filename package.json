@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:terms": "node --experimental-strip-types --test tests/term-data.test.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
