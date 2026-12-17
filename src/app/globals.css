@@ -60,59 +60,59 @@
 
 /* Type sizes scale with the user's default font size. */
 @utility type-display {
-  font: 700 3rem/1.333333 var(--font-sans);
+  font: 700 3rem/4rem var(--font-sans);
   letter-spacing: -0.04em;
 }
 @utility type-h1 {
-  font: 700 2.25rem/1.333333 var(--font-sans);
+  font: 700 2.25rem/3rem var(--font-sans);
   letter-spacing: -0.04em;
 }
 @utility type-h2 {
-  font: 700 1.625rem/1.384615 var(--font-sans);
+  font: 700 1.625rem/2.25rem var(--font-sans);
   letter-spacing: -0.035em;
 }
 @utility type-h3 {
-  font: 700 1.25rem/1.4 var(--font-sans);
+  font: 700 1.25rem/1.75rem var(--font-sans);
   letter-spacing: -0.03em;
 }
 @utility type-lead {
-  font: 400 1.125rem/1.555556 var(--font-sans);
+  font: 400 1.125rem/1.75rem var(--font-sans);
   letter-spacing: -0.025em;
 }
 @utility type-body {
-  font: 400 1rem/1.625 var(--font-sans);
+  font: 400 1rem/1.625rem var(--font-sans);
   letter-spacing: -0.02em;
 }
 @utility type-small {
-  font: 400 0.875rem/1.571429 var(--font-sans);
+  font: 400 0.875rem/1.375rem var(--font-sans);
   letter-spacing: -0.015em;
 }
 @utility type-label {
-  font: 700 1rem/1.5 var(--font-sans);
+  font: 700 1rem/1.5rem var(--font-sans);
   letter-spacing: -0.02em;
 }
 @utility type-label-sm {
-  font: 700 0.875rem/1.571429 var(--font-sans);
+  font: 700 0.875rem/1.375rem var(--font-sans);
   letter-spacing: -0.02em;
 }
 @utility type-caption {
-  font: 500 0.75rem/1.5 var(--font-sans);
+  font: 500 0.75rem/1.125rem var(--font-sans);
   letter-spacing: -0.01em;
 }
 @utility type-term {
-  font: 500 0.9375rem/1.6 var(--font-mono);
+  font: 500 0.9375rem/1.5rem var(--font-mono);
   letter-spacing: -0.02em;
 }
 @utility type-code {
-  font: 500 0.8125rem/1.538462 var(--font-mono);
+  font: 500 0.8125rem/1.25rem var(--font-mono);
   letter-spacing: normal;
 }
 @utility type-wordmark {
-  font: 700 1.625rem/1.230769 var(--font-brand);
+  font: 700 1.625rem/2rem var(--font-brand);
   letter-spacing: -0.05em;
 }
 @utility type-brand {
-  font: 700 4rem/1.125 var(--font-brand);
+  font: 700 4rem/4.5rem var(--font-brand);
   letter-spacing: -0.06em;
 }
 
@@ -130,6 +130,9 @@
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
@@ -137,6 +140,7 @@
   button:enabled, a[href] {
     cursor: pointer;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: var(--color-cloud);
   }
   :disabled, [aria-disabled="true"] {
     cursor: not-allowed;
