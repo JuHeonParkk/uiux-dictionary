@@ -40,8 +40,10 @@ export function SearchField({
       <div
         className={cn(
           "flex min-h-16 min-w-0 items-center gap-2 rounded-lg bg-background ps-4 pe-2 text-foreground",
-          "ring-1 ring-inset focus-within:ring-2",
-          error ? "ring-destructive" : "ring-input focus-within:ring-ring",
+          "ring-inset",
+          error
+            ? "ring-2 ring-destructive focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring"
+            : "ring-1 ring-input focus-within:ring-2 focus-within:ring-ring",
         )}
       >
         <Search size={20} className="shrink-0 text-slate" aria-hidden="true" />
