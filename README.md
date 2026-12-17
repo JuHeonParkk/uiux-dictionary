@@ -30,14 +30,22 @@ npm run dev
 | `src/components/ui/` | 공통 버튼, 배지, 검색창, 단일 선택 필터 |
 | `src/components/layout/` | 헤더, 본문 건너뛰기와 푸터 |
 | `src/features/prompt/` | 요청문 복사와 상태 안내 |
+| `src/data/` | 용어, 분류, 홈 검색 예문과 콘텐츠 타입 |
 | `src/lib/` | 공통 유틸리티 |
 | `components.json` | shadcn/ui 설정과 경로 별칭 |
 
 `@/`는 `src/`를 가리킵니다. 새 UI 컴포넌트는 프로젝트 루트에서 `npx shadcn add input`과 같은 명령으로 추가합니다.
 
+## 용어 데이터
+
+[분류 목록](src/data/categories.ts)의 순서가 필터 순서이고, [용어 목록](src/data/terms.ts)의 순서가 기본 갤러리 순서입니다. 기존 상세 주소를 유지하려면 발행한 `slug`를 그대로 두세요. 별칭은 `aliases`에, 화면의 모양과 동작을 설명하는 표현은 `searchPhrases`에 씁니다. 홈 예문은 `homeSlugs`가 가리키는 용어의 첫 번째 일상 표현을 사용합니다.
+
+설명과 출처를 검토한 날을 `updatedAt`에 기록합니다. 용어를 추가하거나 분류를 변경하면 [데이터 테스트](tests/term-data.test.mjs)의 예상 목록도 함께 검토하세요.
+
 ## 검증 및 실행
 
 - `npm run lint`로 ESLint 규칙을 검사합니다.
+- `npm run test:terms`로 발행 주소, 분류, 필수 항목, 관련 용어, 홈 예문과 출처 형식을 검사합니다. Node.js 22.14.0의 TypeScript 타입 제거 기능을 사용합니다.
 - `npm run typecheck`로 라우트 타입을 생성하고 TypeScript를 검사합니다.
 - `npm run build`로 프로덕션 빌드를 생성합니다.
 - 개발 서버를 종료한 뒤 `npm start`로 빌드 결과를 실행합니다.
