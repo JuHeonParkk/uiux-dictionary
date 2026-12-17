@@ -5,13 +5,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FilterGroup } from "@/components/ui/filter-group";
 import { SearchField } from "@/components/ui/search-field";
+import { categories } from "@/data/categories";
 import { CopyButton } from "@/features/prompt/copy-button";
 
-const categories = ["전체", "레이아웃", "입력", "오버레이"].map((label) => ({ label, value: label }));
-const prompt = `[상품 목록]의 [정렬]을 누르면 화면 아래에 모달형 바텀 시트를 열어 줘. 추천순과 최신순 중 하나를 골라 적용하면 목록을 갱신해 줘.
-열리면 포커스를 시트 안으로 옮기고 배경 조작을 막아 줘. 닫기 버튼이나 Esc로 취소하면 정렬 버튼으로 포커스를 돌려줘.`;
+const exampleOptions = [
+  "전체",
+  ...categories.filter(({ id }) => ["layout", "input", "overlay"].includes(id)).map(({ name }) => name),
+].map((label) => ({ label, value: label }));
 
-export function ControlExamples() {
+export function ControlExamples({ prompt }: { prompt: string }) {
   const [input, setInput] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [category, setCategory] = useState("전체");
@@ -34,7 +36,7 @@ export function ControlExamples() {
           />
           <FilterGroup
             label="분류"
-            options={categories}
+            options={exampleOptions}
             value={category}
             onValueChange={setCategory}
           />

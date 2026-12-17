@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Badge } from "@/components/ui/badge";
+import { homeExamples } from "@/data/terms";
 import { ControlExamples } from "./control-examples";
 
 export const metadata: Metadata = {
@@ -18,19 +19,20 @@ const colors = [
   ["Mist", "bg-mist"], ["Cloud", "bg-cloud"],
 ];
 
+const [{ term, phrase }] = homeExamples;
 const typography = [
   ["Display", "type-display", "매일 보는 UI,"],
   ["Heading 1", "type-h1", "정확한 이름으로."],
   ["Heading 2", "type-h2", "전체 용어"],
-  ["Heading 3", "type-h3", "바텀 시트"],
-  ["Body Large", "type-lead", "아래에서 올라오는 패널"],
-  ["Body", "type-body", "화면 아래에서 올라와 선택지나 추가 정보를 보여 줍니다."],
+  ["Heading 3", "type-h3", term.nameKo],
+  ["Body Large", "type-lead", phrase],
+  ["Body", "type-body", term.definition],
   ["Body Small", "type-small", "다른 용어와 비교해 보세요."],
   ["Label", "type-label", "요청문 복사"],
   ["Label Small", "type-label-sm", "오버레이"],
   ["Caption", "type-caption", "검색 결과"],
-  ["Term", "type-term", "Bottom Sheet"],
-  ["Code", "type-code", "/terms/bottom-sheet"],
+  ["Term", "type-term", term.nameEn],
+  ["Code", "type-code", `/terms/${term.slug}`],
   ["Wordmark", "type-wordmark", "UIlingo"],
   ["Brand", "type-brand", "UIlingo"],
 ];
@@ -50,7 +52,7 @@ export default function DesignSystem() {
           <Badge>개발용</Badge>
         </div>
         <section id="controls" aria-label="컴포넌트" className="scroll-mt-6">
-          <ControlExamples />
+          <ControlExamples prompt={term.prompt} />
         </section>
         <section id="styles" className="grid scroll-mt-6 gap-4 border-t pt-6">
           <h2 className="type-h2">브랜드 색상</h2>

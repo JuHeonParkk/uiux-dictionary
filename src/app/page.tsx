@@ -2,6 +2,7 @@ import { Palette } from "lucide-react";
 import { BottomSheetExample } from "@/components/brand/bottom-sheet-example";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Badge } from "@/components/ui/badge";
+import { homeExamples } from "@/data/terms";
 
 const links = process.env.NODE_ENV === "development"
   ? [{ label: "디자인 시스템", href: "/design-system", icon: Palette }]
@@ -24,7 +25,7 @@ export default function Home() {
             <div className="grid justify-items-start gap-2">
               <Badge className="bg-inverse text-paper">서비스 준비 중</Badge>
               <p className="type-body text-balance text-cloud md:type-lead">
-                ‘아래에서 올라오는 패널’처럼 일상 표현으로 UI를 찾고, 용어에 맞는 AI 요청문을 복사할 수 있어요.
+                ‘{homeExamples[0].phrase}’처럼 일상 표현으로 UI를 찾고, 용어에 맞는 AI 요청문을 복사할 수 있어요.
               </p>
             </div>
           </div>
