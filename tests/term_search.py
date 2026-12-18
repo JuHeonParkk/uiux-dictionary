@@ -111,7 +111,8 @@ def check_search(page: Page) -> None:
 
 def check_gallery(page: Page) -> None:
     previews = page.locator("main figure > svg")
-    expect(previews).to_have_count(31)
+    expect(previews.first).to_be_visible()
+    assert 0 < previews.count() < 31
     expect(page.locator("figure :is(a,button,input,[tabindex])")).to_have_count(0)
     for width, columns in [(320, 1), (360, 1), (768, 2), (1024, 3), (1440, 3)]:
         page.set_viewport_size({"width": width, "height": 800})
@@ -122,7 +123,8 @@ def check_gallery(page: Page) -> None:
             assert page.evaluate("document.documentElement.scrollWidth") == width, (width, scale)
         page.evaluate("document.documentElement.style.removeProperty('font-size')")
 
-    for preview in previews.all():
+    for index in range(31):
+        preview = previews.nth(index)
         preview.scroll_into_view_if_needed()
         expect(preview).to_have_attribute("data-active", "")
         assert preview.evaluate("""svg => {
@@ -130,7 +132,13 @@ def check_gallery(page: Page) -> None:
             return animations.length > 0 && animations.every(a =>
                 a.playState === 'running' && a.effect.getTiming().iterations === Infinity);
         }""")
+    expect(previews).to_have_count(31)
     expect(previews.first).not_to_have_attribute("data-active", "")
+    expect(previews.first.locator(":scope > *")).to_have_count(0)
+    assert page.locator("main figure > svg:has(> *)").count() < previews.count() // 2
+    previews.first.scroll_into_view_if_needed()
+    expect(previews.first.locator("rect").first).to_be_visible()
+    previews.last.scroll_into_view_if_needed()
     page.emulate_media(reduced_motion="reduce")
     expect(page.locator("figcaption")).to_have_count(31)
     page.wait_for_function("!document.querySelector('main').getAnimations({subtree:true}).length")

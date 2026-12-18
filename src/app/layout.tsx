@@ -1,6 +1,5 @@
 import { description, siteOrigin, siteTitle } from "@/lib/site";
 import type { Metadata } from "next";
-import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,6 +14,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
+      <head>
+        <link rel="preload" href="/fonts/uilingo.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );
