@@ -1,0 +1,76 @@
+.stage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 296 / 152;
+  border-radius: var(--radius-lg);
+  background: var(--color-selected);
+}
+
+.before {
+  --start-alpha: 1;
+  --end-alpha: 0;
+  opacity: 0;
+}
+
+.lift {
+  --start-position: translateY(0);
+  transform: translateY(-16px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-active] .lift {
+    --end-position: translateY(-16px);
+  }
+
+  .lift > g {
+    --end-position: translate(0);
+  }
+
+  .stage[data-active] :is(.before, .after, .drawer, .sheet, .popup, .lift, .down, .shift, .rise, .caret) {
+    animation: change 3.87s ease-in-out infinite;
+  }
+
+  .stage[data-notice][data-active] .popup {
+    animation: notice 4.22s ease-in-out infinite;
+  }
+
+  .stage[data-active] .spin {
+    transform-origin: 148px 60px;
+    animation: rotate 1s linear infinite;
+  }
+}
+
+.after { --start-alpha: 0; }
+.sheet { --start-position: translateY(88px); }
+.drawer { --start-position: translateX(-144px); }
+.down { --start-position: translateY(-32px); }
+.caret { --start-position: translateX(-44px); }
+.shift { --start-position: translateX(-88px); }
+.rise { --start-position: translateY(8px); }
+
+.popup {
+  --start-position: translateY(8px);
+  --start-alpha: 0;
+}
+
+/* 1.6s 정지 → 340ms 변화 → 1.65s 유지(알림은 2s) → 280ms 복귀 */
+@keyframes change {
+  0%, 41.34%, 100% {
+    opacity: var(--start-alpha, 1);
+    transform: var(--start-position, translate(0));
+  }
+  50.13%, 92.76% {
+    /* 기본 스타일이 움직임 감소 모드의 최종 장면이다. */
+    opacity: var(--end-alpha, 1);
+    transform: var(--end-position, translate(0));
+  }
+}
+
+@keyframes notice {
+  0%, 37.91%, 100% { opacity: 0; transform: translateY(8px); }
+  45.97%, 93.36% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}

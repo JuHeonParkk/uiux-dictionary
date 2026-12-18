@@ -1,0 +1,166 @@
+"""Run against a UIlingo development or production server with --port."""
+
+import argparse
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import Page, expect, sync_playwright
+
+
+def check_search(page: Page) -> None:
+    page.goto("/", wait_until="networkidle")
+    field = page.get_by_role("searchbox", name="용어 검색")
+    count = page.get_by_role("status").filter(has_text="개")
+    results = page.get_by_role("region", name="검색 결과 1개")
+    phrase = "아래에서 올라오는 패널"
+    examples = page.get_by_role("list", name="검색 예문")
+    expect(examples.get_by_role("link")).to_have_count(3)
+    field.fill(phrase)
+    field.dispatch_event("compositionstart")
+    field.press("Enter")
+    expect(examples).to_be_visible()
+    field.dispatch_event("compositionend")
+    field.press("Enter")
+    expect(count).to_have_text("검색 결과 1개")
+    expect(results.get_by_role("link")).to_have_count(1)
+    expect(results.get_by_role("link")).to_have_attribute("href", "/terms/bottom-sheet?" + urlsplit(page.url).query)
+    related = page.get_by_role("region", name="함께 살펴볼 용어")
+    expect(related.get_by_role("link")).to_contain_text(["드로어", "모달"])
+
+    history_size = page.evaluate("history.length")
+    original_url = page.url
+    field.dispatch_event("compositionstart")
+    field.fill("상단 경로")
+    field.press("Enter")
+    expect(field).to_have_value("상단 경로")
+    assert page.url == original_url
+    field.dispatch_event("compositionend")
+    expect(results.get_by_role("link").first).to_contain_text("브레드크럼")
+    field.fill("바텀 시트")
+    page.locator("fieldset").get_by_text("입력", exact=True).click()
+    expect(count).to_have_text("검색 결과 0개")
+    page.get_by_text("전체", exact=True).click()
+    expect(field).to_have_value("바텀 시트")
+    expect(count).to_have_text("검색 결과 1개")
+    page.locator("fieldset").get_by_text("오버레이", exact=True).click()
+    page.get_by_role("button", name="검색어 지우기").click()
+    expect(field).to_be_focused()
+    overlay = page.get_by_role("radio", name="오버레이")
+    expect(overlay).to_be_checked()
+    expect(count).to_have_text("검색 결과 5개")
+    assert urlsplit(page.url).query == "category=overlay"
+    page.get_by_role("button", name="초기화").click()
+    expect(count).to_have_text("요소 둘러보기 31개")
+    expect(field).to_have_value("")
+    assert page.url.endswith("/terms")
+
+    field.fill("빙글빙글 도는 버튼")
+    page.locator("fieldset").get_by_text("입력", exact=True).click()
+    expect(page.get_by_role("heading", name="일치하는 용어가 없어요")).to_be_visible()
+    page.get_by_role("button", name=f"“{phrase}” 검색").click()
+    expect(field).to_have_value(phrase)
+    expect(page.get_by_role("radio", name="전체", exact=True)).to_be_checked()
+    assert parse_qs(urlsplit(page.url).query) == {"q": [phrase]}
+    field.fill("")
+    field.press_sequentially("bottom sheet")
+    expect(results.get_by_role("link")).to_contain_text("Bottom Sheet")
+    page.locator("fieldset").get_by_text("오버레이", exact=True).click()
+    expect(overlay).to_be_checked()
+    assert page.url.endswith("/terms?q=bottom+sheet&category=overlay")
+    assert page.evaluate("history.length") == history_size
+    url = page.url
+    page.reload(wait_until="networkidle")
+
+    def restored() -> None:
+        expect(field).to_have_value("bottom sheet")
+        expect(overlay).to_be_checked()
+        expect(count).to_have_text("검색 결과 1개")
+        expect(related.get_by_role("link")).to_contain_text(["드로어", "모달"])
+        assert page.url == url
+
+    restored()
+    for width in [320, 360, 768, 1024, 1440]:
+        page.set_viewport_size({"width": width, "height": 800})
+        page.evaluate("document.documentElement.style.fontSize = '200%'")
+        assert page.evaluate("document.documentElement.scrollWidth") == width, width
+        assert field.bounding_box()["width"] >= 120, width
+        page.evaluate("document.documentElement.style.removeProperty('font-size')")
+    page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+      value: {writeText: async text => { window.copied = text; }}
+    })""")
+    term = results.get_by_role("link", name="바텀 시트 Bottom Sheet")
+    term.focus()
+    term.press("Enter")
+    expect(page).to_have_title("바텀 시트 (Bottom Sheet) | UIlingo")
+    page.get_by_role("button", name="요청문 복사").click()
+    expect(page.get_by_role("button", name="복사 완료")).to_be_visible()
+    assert page.evaluate("window.copied") == page.locator("p.whitespace-pre-wrap:visible").inner_text()
+    page.go_back()
+    restored()
+    term.click()
+    page.get_by_role("link", name="검색 결과").click()
+    restored()
+    response = page.goto("/terms/missing-term?q=bottom+sheet&category=overlay", wait_until="networkidle")
+    assert response.status == 404
+    expect(page.get_by_role("heading", name="페이지를 찾을 수 없어요")).to_be_visible()
+    page.get_by_role("link", name="검색 결과").click()
+    restored()
+    page.goto("/terms?category=unknown", wait_until="networkidle")
+    expect(count).to_have_text("요소 둘러보기 31개")
+    expect(page.get_by_role("radio", name="전체", exact=True)).to_be_checked()
+
+
+def check_gallery(page: Page) -> None:
+    previews = page.locator("main figure > svg")
+    expect(previews).to_have_count(31)
+    expect(page.locator("figure :is(a,button,input,[tabindex])")).to_have_count(0)
+    for width, columns in [(320, 1), (360, 1), (768, 2), (1024, 3), (1440, 3)]:
+        page.set_viewport_size({"width": width, "height": 800})
+        grid = page.locator("main section ul").first
+        assert grid.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length") == columns
+        for scale in ["100%", "200%"]:
+            page.evaluate("s => document.documentElement.style.fontSize = s", scale)
+            assert page.evaluate("document.documentElement.scrollWidth") == width, (width, scale)
+        page.evaluate("document.documentElement.style.removeProperty('font-size')")
+
+    for preview in previews.all():
+        preview.scroll_into_view_if_needed()
+        expect(preview).to_have_attribute("data-active", "")
+        assert preview.evaluate("""svg => {
+            const animations = svg.getAnimations({subtree:true});
+            return animations.length > 0 && animations.every(a =>
+                a.playState === 'running' && a.effect.getTiming().iterations === Infinity);
+        }""")
+    expect(previews.first).not_to_have_attribute("data-active", "")
+    page.emulate_media(reduced_motion="reduce")
+    expect(page.locator("figcaption")).to_have_count(31)
+    page.wait_for_function("!document.querySelector('main').getAnimations({subtree:true}).length")
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_function("""document.querySelector('li:last-child figure svg')
+        .getAnimations({subtree:true}).length > 0""")
+
+    page.set_viewport_size({"width": 360, "height": 800})
+    page.goto("/", wait_until="networkidle")
+    examples = page.get_by_role("list", name="검색 예문")
+    expect(examples.get_by_role("link")).to_have_count(2)
+    examples.get_by_role("link", name="잠깐 뜨는 알림").click()
+    expect(page.get_by_role("link", name="토스트 Toast")).to_be_visible()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", default=3000, type=int)
+    args = parser.parse_args()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        try:
+            page = browser.new_page(base_url=f"http://127.0.0.1:{args.port}", locale="ko-KR")
+            page.set_default_timeout(30000)
+            expect.set_options(timeout=15000)
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            check_search(page)
+            check_gallery(page)
+            assert not errors, errors
+            print("Term search checks passed.")
+        finally:
+            browser.close()

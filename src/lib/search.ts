@@ -1,0 +1,81 @@
+import type { CategoryId } from "@/data/categories";
+import type { Term, TermSlug } from "@/data/terms";
+
+export type SearchTerm = Pick<Term,
+  "slug" | "nameKo" | "nameEn" | "category" | "definition" | "aliases" | "searchPhrases"
+>;
+
+// 상세 본문은 서버에 두고, 단일 결과 추천에 필요한 연결 정보만 따로 전달한다.
+export function getSearchData(terms: readonly Term[]) {
+  const items = terms.map(({ slug, nameKo, nameEn, category, definition, aliases, searchPhrases }) => ({
+    slug, nameKo, nameEn, category, definition, aliases, searchPhrases,
+  }));
+  const related = new Map(terms.map((term) => [term.slug, term.relatedSlugs]));
+  return { items, related };
+}
+
+export type SearchData = ReturnType<typeof getSearchData>;
+
+function normalize(text: string) {
+  return text.toLowerCase().replace(/[\s-]+/g, "");
+}
+
+function indexTerm(term: SearchTerm) {
+  return {
+    term,
+    names: [term.nameKo, term.nameEn].map(normalize),
+    aliases: term.aliases.map(normalize),
+    phrases: term.searchPhrases.map(normalize),
+  };
+}
+
+function rank({ names, aliases, phrases }: ReturnType<typeof indexTerm>, key: string) {
+  if (names.includes(key)) return 0;
+  if (aliases.includes(key)) return 1;
+  if (phrases.includes(key)) return 2;
+  if (names.some((name) => name.includes(key))
+    || aliases.some((alias) => alias.includes(key))
+    || phrases.some((phrase) => phrase.includes(key) || key.includes(phrase))) return 3;
+  return null;
+}
+
+export function createTermSearch({ items, related }: SearchData) {
+  const indexed = items.map(indexTerm);
+  const bySlug = new Map(items.map((term) => [term.slug, term]));
+  const categories = new Set<string>(items.map((term) => term.category));
+  const collator = new Intl.Collator("ko");
+
+  return function searchTerms(query = "", category = "") {
+    const key = normalize(query);
+    const filter = categories.has(category) ? category : "";
+    const accepts = (term: SearchTerm) => !filter || term.category === filter;
+    const matches = key
+      ? indexed.flatMap((entry) => {
+          if (!accepts(entry.term)) return [];
+          const score = rank(entry, key);
+          return score === null ? [] : [{ term: entry.term, score }];
+        })
+        .sort((a, b) => a.score - b.score || collator.compare(a.term.nameKo, b.term.nameKo))
+        .map(({ term }) => term)
+      : items.filter(accepts);
+
+    const suggestions: SearchTerm[] = [];
+    if (matches.length === 1) {
+      const { slug } = matches[0];
+      for (const id of new Set(related.get(slug))) {
+        const term = bySlug.get(id);
+        if (term && id !== slug && accepts(term)) suggestions.push(term);
+        if (suggestions.length === 2) break;
+      }
+    }
+    return { matches, suggestions };
+  };
+}
+
+export function termsHref(query = "", category: CategoryId | "" = "", slug?: TermSlug) {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("q", query);
+  if (category) params.set("category", category);
+  const path = slug ? "/terms/" + slug : "/terms";
+  return params.size ? path + "?" + params.toString() : path;
+}
