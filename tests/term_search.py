@@ -118,11 +118,24 @@ def check_gallery(page: Page) -> None:
         page.set_viewport_size({"width": width, "height": 800})
         grid = page.locator("main section ul").first
         assert grid.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length") == columns
+        left = max(16, (width - 1128) / 2)
+        for selector in ("main h1", "form", "fieldset", "#results", "main section li:first-child"):
+            assert page.locator(selector).first.bounding_box()["x"] == left, (selector, width)
+        coords = page.locator("fieldset label").evaluate_all(
+            "nodes => nodes.map(e => [e.offsetLeft, e.offsetTop, e.offsetWidth])")
+        page.get_by_role("radio", name="입력", exact=True).focus()
+        page.keyboard.press("Space")
+        expect(page.get_by_role("radio", name="입력", exact=True)).to_be_checked()
+        assert coords == page.locator("fieldset label").evaluate_all(
+            "nodes => nodes.map(e => [e.offsetLeft, e.offsetTop, e.offsetWidth])")
+        page.get_by_role("button", name="초기화").click()
+        expect(page.get_by_role("radio", name="전체", exact=True)).to_be_checked()
         for scale in ["100%", "200%"]:
             page.evaluate("s => document.documentElement.style.fontSize = s", scale)
             assert page.evaluate("document.documentElement.scrollWidth") == width, (width, scale)
         page.evaluate("document.documentElement.style.removeProperty('font-size')")
 
+    assert len({previews.nth(i).bounding_box()["y"] for i in range(3)}) == 1
     for index in range(31):
         preview = previews.nth(index)
         preview.scroll_into_view_if_needed()

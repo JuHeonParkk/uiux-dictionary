@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 const products = [
   { id: "01", name: "캔버스 백", price: "18,000원", color: "bg-success-surface" },
-  { id: "02", name: "스틸 텀블러", price: "12,000원", color: "bg-orange-100" },
+  { id: "02", name: "스틸 텀블러", price: "12,000원", color: "bg-notice-surface" },
   { id: "03", name: "포켓 노트", price: "4,500원", color: "bg-selected" },
 ];
 const orders = {
@@ -75,7 +75,7 @@ export function SortPractice() {
           <dialog
             ref={panel}
             aria-labelledby="sort-title"
-            className="fixed inset-auto m-0 max-h-none max-w-none overflow-auto rounded-xl bg-midnight/40 text-ink backdrop:bg-midnight/10"
+            className="fixed inset-auto m-0 max-h-none max-w-none overflow-auto overscroll-contain rounded-xl bg-midnight/40 text-ink backdrop:bg-midnight/10"
             onClose={() => {
               setOpened(false);
               trigger.current?.focus({ preventScroll: true });

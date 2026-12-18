@@ -33,7 +33,7 @@ export function HomeSearch({ examples }: { examples: string[] }) {
         {examples.map((phrase, index) => (
           <li key={phrase} className={index > 1 ? "hidden md:block" : undefined}>
             <Link
-              className="type-small flex min-h-11 items-center rounded-full bg-inverse px-4 py-2 transition-colors hover:bg-selected hover:text-ink focus-visible:outline-focus-inverse"
+              className="type-caption flex min-h-11 md:type-small items-center rounded-full bg-inverse px-2 py-2 md:px-4 transition-colors hover:bg-selected hover:text-ink focus-visible:outline-focus-inverse"
               href={termsHref(phrase)}
               prefetch={false}
             >
