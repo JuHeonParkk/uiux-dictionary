@@ -1,0 +1,25 @@
+.knob { --from: translateX(-28px); }
+.handle { --from: translateX(-120px); }
+.volume { --from: scaleX(.25); }
+.progress { --from: scaleX(.333333); }
+.photos {
+  --from: translateX(0);
+  --to: translateX(-208px);
+  transform: var(--to);
+}
+
+.volume, .progress {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(svg[data-active]) :is(.knob, .handle, .volume, .progress, .photos) {
+    animation: move 3.87s ease-out infinite;
+  }
+}
+
+@keyframes move {
+  0%, 41.34%, 100% { transform: var(--from); }
+  50.13%, 92.76% { transform: var(--to, translate(0)); }
+}

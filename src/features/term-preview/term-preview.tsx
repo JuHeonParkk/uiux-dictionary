@@ -4,6 +4,7 @@ import { memo, useEffect, useRef, useState, type ReactElement } from "react";
 import type { CategoryId } from "@/data/categories";
 import type { TermSlug } from "@/data/terms";
 import { cn } from "@/lib/utils";
+import { Example } from "./examples";
 import { Field, Focus, Loading, Messages, Select, Selection } from "./control-scenes";
 import { Breadcrumb, Card, LayoutScene, MenuScene, Onboarding } from "./layout-scenes";
 import { Disclosure, FindWindow, Message, Panel, Tooltip, WindowScene } from "./panels";
@@ -42,6 +43,35 @@ const previews = {
   "visible-focus": ["현재 버튼에 포커스 테두리 표시", () => <Focus />],
   "keyboard-navigation": ["Tab 키로 다음 버튼에 포커스 이동", () => <Focus move />],
   "progressive-disclosure": ["알림 설정에서 추가 옵션 공개", () => <Disclosure advanced />],
+  "sidebar": ["목차에서 설치 문서 선택", () => <Example name="sidebar" />],
+  "header": ["헤더의 메뉴를 버튼으로 접기", () => <Example name="header" />],
+  "footer": ["본문 끝에서 푸터 확인", () => <Example name="footer" />],
+  "divider": ["두 설정 묶음 사이에 선 표시", () => <Example name="divider" />],
+  "carousel": ["첫 사진에서 두 번째로 넘기기", () => <Example name="carousel" />],
+  "dropdown-menu": ["더보기 아래 작업 메뉴 열기", () => <Example name="dropdown-menu" />],
+  "stepper": ["주소 입력을 마치고 결제로 이동", () => <Example name="stepper" />],
+  "anchor": ["목차에서 설치 문단으로 이동", () => <Example name="anchor" />],
+  "hamburger-menu": ["세 줄 버튼으로 탐색 펼치기", () => <Example name="hamburger-menu" />],
+  "toggle": ["알림을 끔에서 켬으로 전환", () => <Example name="toggle" />],
+  "slider": ["음량을 20에서 80으로 조절", () => <Example name="slider" />],
+  "date-picker": ["달력에서 15일을 선택", () => <Example name="date-picker" />],
+  "search-field": ["카드로 검색 결과 좁히기", () => <Example name="search-field" />],
+  "combobox": ["‘서’로 시작하는 도시 제안", () => <Example name="combobox" />],
+  "popover": ["공유 버튼 옆에 옵션 열기", () => <Example name="popover" />],
+  "floating-action-button": ["스크롤해도 작성 버튼은 제자리", () => <Example name="floating-action-button" />],
+  "lightbox": ["썸네일을 큰 사진으로 열기", () => <Example name="lightbox" />],
+  "progress-bar": ["업로드 진행률 25%에서 75%로", () => <Example name="progress-bar" />],
+  "badge": ["새 편지가 오면 읽지 않은 수 증가", () => <Example name="badge" />],
+  "banner": ["목록 위에 점검 안내 표시", () => <Example name="banner" />],
+  "inline-message": ["입력란 아래에 수정 방법 표시", () => <Example name="inline-message" />],
+  "affordance": ["잡을 수 있는 항목의 순서 변경", () => <Example name="affordance" />],
+  "feedback": ["문서가 저장되면 상태 변경", () => <Example name="feedback" />],
+  "microinteraction": ["좋아요 선택과 개수 변화", () => <Example name="microinteraction" />],
+  "usability": ["모호한 버튼을 구체적인 말로 변경", () => <Example name="usability" />],
+  "whitespace": ["여백으로 두 묶음 구별하기", () => <Example name="whitespace" />],
+  "visual-hierarchy": ["결제 금액을 가장 먼저 보이게", () => <Example name="visual-hierarchy" />],
+  "typography": ["제목 굵기와 본문 행간 조정", () => <Example name="typography" />],
+  "design-tokens": ["한 토큰으로 버튼과 링크 색 변경", () => <Example name="design-tokens" />],
 } satisfies Record<TermSlug, [string, () => ReactElement]>;
 
 export const TermPreview = memo(function TermPreview({ slug, category, className, comparison = false, defer = false }: {

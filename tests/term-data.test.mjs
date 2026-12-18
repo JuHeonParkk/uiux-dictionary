@@ -5,12 +5,13 @@ import { findTerm, homeExamples, terms } from "../src/data/terms.ts";
 
 // 명세서 4.1의 공개 주소와 분류를 고정해 기존 링크가 바뀌거나 누락되는 경우를 찾습니다.
 const expected = {
-  layout: ["grid", "container", "breakpoint", "gutter", "card", "accordion"],
-  navigation: ["global-navigation", "tabs", "breadcrumb", "pagination", "bottom-navigation"],
-  input: ["text-field", "placeholder", "checkbox", "radio-button", "select"],
-  overlay: ["modal", "dialog", "bottom-sheet", "drawer", "tooltip"],
-  feedback: ["toast", "snackbar", "loading-spinner", "skeleton", "empty-state", "error-state"],
-  ux: ["onboarding", "visible-focus", "keyboard-navigation", "progressive-disclosure"],
+  layout: ["grid", "container", "breakpoint", "gutter", "card", "accordion", "sidebar", "header", "footer", "divider", "carousel"],
+  navigation: ["global-navigation", "tabs", "breadcrumb", "pagination", "bottom-navigation", "dropdown-menu", "stepper", "anchor", "hamburger-menu"],
+  input: ["text-field", "placeholder", "checkbox", "radio-button", "select", "toggle", "slider", "date-picker", "search-field", "combobox"],
+  overlay: ["modal", "dialog", "bottom-sheet", "drawer", "tooltip", "popover", "floating-action-button", "lightbox"],
+  feedback: ["toast", "snackbar", "loading-spinner", "skeleton", "empty-state", "error-state", "progress-bar", "badge", "banner", "inline-message"],
+  ux: ["onboarding", "visible-focus", "keyboard-navigation", "progressive-disclosure", "affordance", "feedback", "microinteraction", "usability"],
+  design: ["whitespace", "visual-hierarchy", "typography", "design-tokens"],
 };
 
 function checkText(value, field) {
@@ -18,12 +19,12 @@ function checkText(value, field) {
   assert.ok(value.length > 0 && value.trim() === value, field);
 }
 
-test("분류와 공개 주소 31개가 일치하고 갤러리 첫 줄의 순서를 유지한다", () => {
+test("분류와 공개 주소 60개가 일치하고 갤러리 첫 줄의 순서를 유지한다", () => {
   assert.deepEqual(categories.map(({ id }) => id), Object.keys(expected));
   assert.deepEqual(categories.map(({ name }) => name), [
-    "레이아웃", "탐색", "입력", "오버레이", "상태와 피드백", "UX와 접근성",
+    "레이아웃", "탐색", "입력", "오버레이", "상태와 피드백", "UX와 접근성", "디자인 기초",
   ]);
-  assert.equal(terms.length, 31);
+  assert.equal(terms.length, 60);
   assert.equal(new Set(terms.map(({ slug }) => slug)).size, terms.length);
   for (const { id } of categories) {
     const slugs = terms.filter((term) => term.category === id).map(({ slug }) => slug);

@@ -8,11 +8,11 @@ const search = createTermSearch(data);
 const slugs = (entries) => entries.map((term) => term.slug);
 
 test("전체와 분류별 갤러리는 발행 순서를 유지한다", () => {
-  assert.equal(search().matches.length, 31);
+  assert.equal(search().matches.length, 60);
   assert.deepEqual(slugs(search().matches).slice(0, 3), ["bottom-sheet", "drawer", "accordion"]);
   assert.deepEqual(search("   ", "invalid").matches, data.items);
   const filtered = search("", "overlay");
-  assert.equal(filtered.matches.length, 5);
+  assert.equal(filtered.matches.length, 8);
   assert.deepEqual(filtered.matches, data.items.filter((term) => term.category === "overlay"));
   assert.deepEqual(filtered.suggestions, []);
 });
