@@ -6,6 +6,14 @@
   background: var(--color-selected);
 }
 
+.stage:is([data-category="navigation"], [data-category="input"]) {
+  background: var(--color-success-surface);
+}
+
+.stage[data-category="feedback"] {
+  background: var(--color-notice-surface);
+}
+
 .stage[data-comparison] {
   background: transparent;
 }

@@ -47,20 +47,20 @@ export default async function TermPage({ params }: Props) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,424px)_minmax(0,1fr)]">
         {term.slug === "bottom-sheet" ? <SortPractice /> : (
           <section aria-label="동작 예시" className="grid min-w-0 gap-4 rounded-xl bg-mist p-4 md:p-6">
-            <TermPreview slug={term.slug} />
+            <TermPreview slug={term.slug} category={term.category} />
             <p>{term.example}</p>
           </section>
         )}
         <div className="grid min-w-0 gap-6">
           <section className="grid gap-2">
             <h2 className="type-h3">언제 쓰나요?</h2>
-            <p>{term.useCase}</p>
+            <p className="text-pretty text-slate">{term.useCase}</p>
           </section>
           <section className="grid min-w-0 gap-4 rounded-lg border bg-mist p-4" aria-labelledby="prompt">
             <h2 id="prompt" className="type-h3 flex items-center gap-2">
               <CodeXml size={22} aria-hidden="true" className="text-primary" />AI 요청문
             </h2>
-            <p className="whitespace-pre-wrap select-text">{term.prompt}</p>
+            <p className="whitespace-pre-wrap text-pretty select-text">{term.prompt}</p>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <p className="type-small text-slate">[ ] 안을 내 화면에 맞게 바꿔 보세요.</p>
               <CopyButton text={term.prompt} />
@@ -70,8 +70,8 @@ export default async function TermPage({ params }: Props) {
       </div>
       <section className="grid gap-2 border-t pt-6">
         <h2 className="type-h3">비슷한 용어와 어떻게 다른가요?</h2>
-        <p>{term.comparisons}</p>
-        <div className="flex flex-wrap gap-4">
+        <p className="text-pretty text-slate">{term.comparisons}</p>
+        <div className="flex flex-wrap gap-2">
           {topic && (
             <Link href={"/compare?pair=" + topic.pair}
               className="type-label inline-flex min-h-11 items-center gap-2 text-primary hover:underline">
@@ -91,7 +91,7 @@ export default async function TermPage({ params }: Props) {
       </section>
       <section className="flex flex-wrap items-baseline gap-2">
         <h2 className="type-label-sm">출처</h2>
-        <ul className="type-small flex min-w-0 flex-wrap gap-4">
+        <ul className="type-small flex min-w-0 flex-wrap gap-2">
           {term.sources.map(({ url, title }) => (
             <li key={url}>
               <a className="inline-flex min-h-11 items-center gap-2 text-primary hover:underline" href={url}>

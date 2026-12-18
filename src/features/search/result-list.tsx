@@ -66,9 +66,9 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
           <li
             key={term.slug}
             className={cn(
-              "grid min-w-0 gap-2",
-              compact ? "py-4" : "rounded-lg border p-4",
-              gallery && "content-start [content-visibility:auto] [contain-intrinsic-block-size:auto_296px]",
+              "relative grid min-w-0 gap-2",
+              compact ? "py-4" : "rounded-lg border p-4 transition-colors hover:border-primary has-[:focus-visible]:border-primary",
+              gallery && "content-start md:row-span-3 md:grid-rows-subgrid",
               mode === "search" && "@[42rem]/list:grid-cols-[296px_minmax(0,1fr)] @[42rem]/list:items-center @[42rem]/list:gap-x-6 @[42rem]/list:px-6",
             )}
           >
@@ -79,13 +79,13 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
                 </span>
               )}
               <div className="grid min-w-0 flex-1 gap-2">
-                <div className="relative flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <h3 className={cn("min-w-0 flex-1", gallery && "basis-40")}>
                     <Link
                       href={termsHref(query, category, term.slug)}
                       prefetch={false}
                       className={cn(
-                        "inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-2 rounded-sm after:absolute after:inset-0 hover:text-primary hover:underline",
+                        "inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-2 rounded-sm after:absolute after:inset-0 after:z-10 after:rounded-lg hover:text-primary hover:underline",
                         gallery && "flex-col items-start",
                       )}
                     >
@@ -93,7 +93,7 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
                       <span className="type-term text-slate" lang="en">{term.nameEn}</span>
                     </Link>
                   </h3>
-                  <span className={badgeVariants()}>{categories.find(({ id }) => id === term.category)?.name}</span>
+                  <span className={badgeVariants({ variant: "secondary" })}>{categories.find(({ id }) => id === term.category)?.name}</span>
                   <ChevronRight size={18} className="shrink-0 text-slate" aria-hidden="true" />
                 </div>
                 {!gallery && <p className="text-slate">{term.definition}</p>}
@@ -102,11 +102,12 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
             {!compact && (
               <TermPreview
                 slug={term.slug}
+                category={term.category}
                 defer={index >= 3}
                 className={mode === "search" ? "@[42rem]/list:col-start-1 @[42rem]/list:row-start-1" : undefined}
               />
             )}
-            {gallery && <p className="type-small">{term.definition}</p>}
+            {gallery && <p className="type-small text-pretty">{term.definition}</p>}
           </li>
         );
       })}

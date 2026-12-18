@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, type ReactElement } from "react";
+import type { CategoryId } from "@/data/categories";
 import type { TermSlug } from "@/data/terms";
 import { cn } from "@/lib/utils";
 import { Field, Focus, Loading, Messages, Select, Selection } from "./control-scenes";
@@ -43,8 +44,9 @@ const previews = {
   "progressive-disclosure": ["알림 설정에서 추가 옵션 공개", () => <Disclosure advanced />],
 } satisfies Record<TermSlug, [string, () => ReactElement]>;
 
-export const TermPreview = memo(function TermPreview({ slug, className, comparison = false, defer = false }: {
+export const TermPreview = memo(function TermPreview({ slug, category, className, comparison = false, defer = false }: {
   slug: TermSlug;
+  category?: CategoryId;
   className?: string;
   comparison?: boolean;
   defer?: boolean;
@@ -63,6 +65,7 @@ export const TermPreview = memo(function TermPreview({ slug, className, comparis
       <svg
         ref={stage}
         className={cn(styles.stage, "max-w-[296px]")}
+        data-category={category}
         data-comparison={comparison ? "" : undefined}
         viewBox="0 0 296 152"
         aria-hidden="true"
@@ -71,7 +74,7 @@ export const TermPreview = memo(function TermPreview({ slug, className, comparis
       >
         {nearby && (comparison && slug === "dialog" ? <FindWindow /> : <Scene />)}
       </svg>
-      <figcaption className={comparison ? "sr-only" : "type-small text-center text-slate"}>
+      <figcaption className={comparison ? "sr-only" : "type-small text-balance text-center text-slate"}>
         {comparison && slug === "dialog" ? "본문 위에 문서 찾기 창 열기" : caption}
       </figcaption>
     </figure>

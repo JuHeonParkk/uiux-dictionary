@@ -46,8 +46,8 @@ export function TermSearch({ data, example }: TermSearchProps) {
 
   return (
     <>
-      <div className="grid gap-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="grid gap-4">
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
           <h1 className="type-h2 md:type-h1">{active ? "용어 찾기" : "전체 용어"}</h1>
           {active && (
             <Button variant="ghost" size="sm" onClick={() => restart()}>
@@ -71,7 +71,7 @@ export function TermSearch({ data, example }: TermSearchProps) {
           />
         </div>
       </div>
-      <section className="grid gap-4 border-t pt-6" aria-labelledby="results">
+      <section className="grid min-w-0 gap-4 border-t pt-6" aria-labelledby="results">
         <h2 id="results" className="type-h3 md:type-h2">
           <span role="status" aria-atomic="true" className="inline-flex flex-wrap items-baseline gap-2">
             {active ? "검색 결과" : "요소 둘러보기"}{" "}
