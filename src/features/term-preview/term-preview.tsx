@@ -5,7 +5,7 @@ import type { TermSlug } from "@/data/terms";
 import { cn } from "@/lib/utils";
 import { Field, Focus, Loading, Messages, Select, Selection } from "./control-scenes";
 import { Breadcrumb, Card, LayoutScene, MenuScene, Onboarding } from "./layout-scenes";
-import { Disclosure, Message, Panel, Tooltip, WindowScene } from "./panels";
+import { Disclosure, FindWindow, Message, Panel, Tooltip, WindowScene } from "./panels";
 import styles from "./preview.module.css";
 
 const previews = {
@@ -42,9 +42,10 @@ const previews = {
   "progressive-disclosure": ["알림 설정에서 추가 옵션 공개", () => <Disclosure advanced />],
 } satisfies Record<TermSlug, [string, () => ReactElement]>;
 
-export const TermPreview = memo(function TermPreview({ slug, className }: {
+export const TermPreview = memo(function TermPreview({ slug, className, comparison = false }: {
   slug: TermSlug;
   className?: string;
+  comparison?: boolean;
 }) {
   const stage = useRef<SVGSVGElement>(null);
   const [caption, Scene] = previews[slug];
@@ -74,14 +75,17 @@ export const TermPreview = memo(function TermPreview({ slug, className }: {
       <svg
         ref={stage}
         className={cn(styles.stage, "max-w-[296px]")}
+        data-comparison={comparison ? "" : undefined}
         viewBox="0 0 296 152"
         aria-hidden="true"
         focusable="false"
         data-notice={slug === "toast" || slug === "snackbar" ? "" : undefined}
       >
-        <Scene />
+        {comparison && slug === "dialog" ? <FindWindow /> : <Scene />}
       </svg>
-      <figcaption className="type-small text-center text-slate">{caption}</figcaption>
+      <figcaption className={comparison ? "sr-only" : "type-small text-center text-slate"}>
+        {comparison && slug === "dialog" ? "본문 위에 문서 찾기 창 열기" : caption}
+      </figcaption>
     </figure>
   );
 });

@@ -6,6 +6,10 @@
   background: var(--color-selected);
 }
 
+.stage[data-comparison] {
+  background: transparent;
+}
+
 .before {
   --start-alpha: 1;
   --end-alpha: 0;

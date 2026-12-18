@@ -1,4 +1,4 @@
-import { BookOpen, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, BookOpen, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 type NavigationItem = {
@@ -8,7 +8,15 @@ type NavigationItem = {
   current?: boolean;
 };
 
-export function SiteHeader({ links = [] }: { links?: readonly NavigationItem[] }) {
+type HeaderProps = {
+  links?: readonly NavigationItem[];
+  section?: "terms" | "compare";
+};
+
+export function SiteHeader({ section, links = [
+  { label: "전체 용어", href: "/terms", icon: BookOpen, current: section === "terms" },
+  { label: "용어 비교", href: "/compare", icon: ArrowLeftRight, current: section === "compare" },
+] }: HeaderProps) {
   return (
     <header className="bg-background shadow-[inset_0_-1px_var(--color-cloud)]">
       <a
@@ -29,7 +37,7 @@ export function SiteHeader({ links = [] }: { links?: readonly NavigationItem[] }
           UIlingo
         </Link>
         {links.length > 0 && (
-          <nav aria-label="주요 메뉴" className="flex flex-wrap gap-4 md:gap-6">
+          <nav aria-label="주요 메뉴" className="flex flex-wrap gap-2 min-[360px]:gap-4 md:gap-6">
             {links.map(({ href, label, icon: Icon, current }) => (
               <Link
                 key={href}

@@ -99,6 +99,21 @@ export function Message({ undo = false }) {
   );
 }
 
+export function FindWindow() {
+  return (
+    <>
+      <Box x={8} y={4} w={280} h={144} stroke={line} />
+      {[24, 40, 56].map((x) => <circle key={x} cx={x} cy={20} r={4} fill={line} />)}
+      {[52, 76, 100].map((y) => <Box key={y} x={24} y={y} w={232} h={8} fill={line} />)}
+      <g className={styles.popup}>
+        <Box x={128} y={44} w={144} h={88} stroke={blue} />
+        <Label x={144} y={76} strong>문서에서 찾기</Label>
+        <Box x={144} y={92} w={112} h={24} stroke={muted} fill={pale} r={4} />
+      </g>
+    </>
+  );
+}
+
 export function Tooltip() {
   return (
     <>
