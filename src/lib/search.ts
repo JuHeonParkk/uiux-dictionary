@@ -20,22 +20,58 @@ function normalize(text: string) {
   return text.toLowerCase().replace(/[\s-]+/g, "");
 }
 
+const initials = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const initialQuery = /^[ㄱ-ㅎ]+$/;
+
+function consonants(text: string) {
+  return text.replace(/[가-힣]/g, (letter) => initials[Math.floor((letter.charCodeAt(0) - 0xac00) / 588)]);
+}
+
+// 한 글자 누락·추가·교체 또는 인접 글자 순서가 바뀐 경우만 제안한다.
+function near(a: string, b: string) {
+  if (a.length < 2 || b.length < 2 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length !== b.length) {
+    return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+  }
+  return a.slice(i + 1) === b.slice(i + 1)
+    || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+
+export function matchRange(text: string, query: string) {
+  const key = normalize(query);
+  if (!key) return;
+  const source = initialQuery.test(key) ? consonants(normalize(text)) : normalize(text);
+  const start = source.indexOf(key);
+  if (start < 0) return;
+  const positions = Array.from(text.matchAll(/[^\s-]/g), (match) => match.index);
+  return { start: positions[start], end: positions[start + key.length - 1] + 1 };
+}
+
 function indexTerm(term: SearchTerm) {
+  const names = [term.nameKo, term.nameEn].map(normalize);
+  const aliases = term.aliases.map(normalize);
   return {
-    term,
-    names: [term.nameKo, term.nameEn].map(normalize),
-    aliases: term.aliases.map(normalize),
+    term, names, aliases,
+    initials: [names[0], ...aliases].map(consonants),
     phrases: term.searchPhrases.map(normalize),
   };
 }
 
-function rank({ names, aliases, phrases }: ReturnType<typeof indexTerm>, key: string) {
+function rank({ names, aliases, phrases, initials }: ReturnType<typeof indexTerm>, key: string) {
   if (names.includes(key)) return 0;
   if (aliases.includes(key)) return 1;
   if (phrases.includes(key)) return 2;
   if (names.some((name) => name.includes(key))
     || aliases.some((alias) => alias.includes(key))
     || phrases.some((phrase) => phrase.includes(key) || key.includes(phrase))) return 3;
+  if (initialQuery.test(key)) {
+    if (initials[0] === key) return 4;
+    if (initials[0].startsWith(key)) return 5;
+    if (initials.some((value) => value.startsWith(key))) return 6;
+    if (initials.some((value) => value.includes(key))) return 7;
+  }
   return null;
 }
 
@@ -66,6 +102,12 @@ export function createTermSearch({ items, related }: SearchData) {
         const term = bySlug.get(id);
         if (term && id !== slug && accepts(term)) suggestions.push(term);
         if (suggestions.length === 2) break;
+      }
+    }
+    if (!matches.length && key.length >= 2 && !initialQuery.test(key)) {
+      for (const { term, names, aliases } of indexed) {
+        if (accepts(term) && [...names, ...aliases].some((value) => near(key, value))) suggestions.push(term);
+        if (suggestions.length === 3) break;
       }
     }
     return { matches, suggestions };

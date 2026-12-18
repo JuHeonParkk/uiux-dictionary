@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
-import { SearchField } from "@/components/ui/search-field";
-import { termsHref } from "@/lib/search";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { DictionarySearch } from "./dictionary-search";
+import { rememberSearch } from "./recent-searches";
+import { createTermSearch, termsHref, type SearchData } from "@/lib/search";
 
 const mobile = "(width < 48rem)";
 
@@ -14,14 +15,17 @@ function subscribe(callback: () => void) {
   return () => media.removeEventListener("change", callback);
 }
 
-export function HomeSearch({ examples }: { examples: string[] }) {
+export function HomeSearch({ examples, data }: { examples: string[]; data: SearchData }) {
+  const search = useMemo(() => createTermSearch(data), [data]);
+
   const router = useRouter();
   const [query, setQuery] = useState("");
   const compact = useSyncExternalStore(subscribe, () => window.matchMedia(mobile).matches, () => false);
 
   return (
     <div className="grid w-full min-w-0 gap-2">
-      <SearchField
+      <DictionarySearch
+        candidates={query.trim() ? search(query).matches : []}
         action="/terms"
         label="용어 검색"
         placeholder={compact ? "어떤 UI를 찾으세요?" : undefined}
@@ -35,6 +39,7 @@ export function HomeSearch({ examples }: { examples: string[] }) {
             <Link
               className="type-caption flex min-h-11 md:type-small items-center rounded-full bg-inverse px-2 py-2 md:px-4 transition-colors hover:bg-selected hover:text-ink focus-visible:outline-focus-inverse"
               href={termsHref(phrase)}
+              onClick={() => rememberSearch(phrase)}
               prefetch={false}
             >
               {phrase}

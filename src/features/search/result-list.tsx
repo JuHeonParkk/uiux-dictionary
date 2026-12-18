@@ -7,8 +7,17 @@ import { Button } from "@/components/ui/button";
 import { badgeVariants } from "@/components/ui/badge";
 import { categories, type CategoryId } from "@/data/categories";
 import { TermPreview } from "@/features/term-preview/term-preview";
-import { termsHref, type SearchTerm } from "@/lib/search";
+import { matchRange, termsHref, type SearchTerm } from "@/lib/search";
 import { cn } from "@/lib/utils";
+import { rememberSearch } from "./recent-searches";
+
+function Highlight({ text, query }: { text: string; query: string }) {
+  const range = matchRange(text, query);
+  if (!range) return text;
+  return (
+    <>{text.slice(0, range.start)}<mark className="bg-notice-surface text-ink">{text.slice(range.start, range.end)}</mark>{text.slice(range.end)}</>
+  );
+}
 
 const icons = {
   layout: Columns3, navigation: Route, input: ListFilter,
@@ -62,6 +71,10 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
     <ul ref={list} className={cn("@container/list grid min-w-0", gallery ? "gap-6 md:grid-cols-2 lg:grid-cols-3" : compact ? "divide-y" : "gap-4")}>
       {visible.map((term, index) => {
         const Icon = termIcon(term);
+        const key = mode === "search" ? query : "";
+        const reason = key && !matchRange(term.nameKo, key) && !matchRange(term.nameEn, key)
+          ? [...term.aliases, ...term.searchPhrases].find((phrase) => matchRange(phrase, key) || matchRange(key, phrase))
+          : undefined;
         return (
           <li
             key={term.slug}
@@ -84,19 +97,23 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
                     <Link
                       href={termsHref(query, category, term.slug)}
                       prefetch={false}
+                      onClick={() => rememberSearch(query)}
                       className={cn(
                         "inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-2 rounded-sm after:absolute after:inset-0 after:z-10 after:rounded-lg hover:text-primary hover:underline",
                         gallery && "flex-col items-start",
                       )}
                     >
-                      <span className="type-h3">{term.nameKo}</span>
-                      <span className="type-term text-slate" lang="en">{term.nameEn}</span>
+                      <span className="type-h3"><Highlight text={term.nameKo} query={key} /></span>
+                      <span className="type-term text-slate" lang="en"><Highlight text={term.nameEn} query={key} /></span>
                     </Link>
                   </h3>
                   <span className={badgeVariants({ variant: "secondary" })}>{categories.find(({ id }) => id === term.category)?.name}</span>
                   <ChevronRight size={18} className="shrink-0 text-slate" aria-hidden="true" />
                 </div>
                 {!gallery && <p className="text-slate">{term.definition}</p>}
+                {reason && (
+                  <p className="type-small text-slate">일치한 표현 · <Highlight text={reason} query={matchRange(reason, key) ? key : reason} /></p>
+                )}
               </div>
             </div>
             {!compact && (

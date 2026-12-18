@@ -3,7 +3,8 @@ import { pageMetadata, siteTitle } from "@/lib/site";
 import { BottomSheetExample } from "@/components/brand/bottom-sheet-example";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HomeSearch } from "@/features/search/home-search";
-import { homeExamples } from "@/data/terms";
+import { homeExamples, terms } from "@/data/terms";
+import { getSearchData } from "@/lib/search";
 
 export const metadata = { ...pageMetadata("/", siteTitle), title: { absolute: siteTitle } };
 
@@ -21,7 +22,7 @@ export default function Home() {
                 <span className="text-mint">정확한 이름으로.</span>
               </h1>
             </div>
-            <HomeSearch examples={homeExamples.map(({ phrase }) => phrase)} />
+            <HomeSearch data={getSearchData(terms)} examples={homeExamples.map(({ phrase }) => phrase)} />
           </div>
           <Link
             href="/terms/bottom-sheet"
