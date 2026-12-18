@@ -39,11 +39,19 @@
   }
 
   .stage[data-active] :is(.before, .after, .drawer, .sheet, .popup, .lift, .down, .shift, .rise, .caret) {
-    animation: change 3.87s ease-in-out infinite;
+    animation: change 3.87s ease-out infinite;
+  }
+
+  .stage[data-active][data-tempo="quick"] :is(.before, .after, .drawer, .sheet, .popup, .lift, .down, .shift, .rise, .caret) {
+    animation: quick 3.67s ease-out infinite;
+  }
+
+  .stage[data-active][data-tempo="slow"] :is(.before, .after, .drawer, .sheet, .popup, .lift, .down, .shift, .rise, .caret) {
+    animation: slow 4.07s ease-out infinite;
   }
 
   .stage[data-notice][data-active] .popup {
-    animation: notice 4.22s ease-in-out infinite;
+    animation: notice 4.22s ease-out infinite;
   }
 
   .stage[data-active] .spin {
@@ -73,6 +81,29 @@
   }
   50.13%, 92.76% {
     /* 기본 스타일이 움직임 감소 모드의 최종 장면이다. */
+    opacity: var(--end-alpha, 1);
+    transform: var(--end-position, translate(0));
+  }
+}
+
+/* 작은 선택은 1.4초, 설명이 긴 예시는 1.8초를 읽은 뒤 같은 시간 동안 전환한다. */
+@keyframes quick {
+  0%, 38.15%, 100% {
+    opacity: var(--start-alpha, 1);
+    transform: var(--start-position, translate(0));
+  }
+  47.41%, 92.37% {
+    opacity: var(--end-alpha, 1);
+    transform: var(--end-position, translate(0));
+  }
+}
+
+@keyframes slow {
+  0%, 44.23%, 100% {
+    opacity: var(--start-alpha, 1);
+    transform: var(--start-position, translate(0));
+  }
+  52.58%, 93.12% {
     opacity: var(--end-alpha, 1);
     transform: var(--end-position, translate(0));
   }

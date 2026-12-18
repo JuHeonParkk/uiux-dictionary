@@ -70,6 +70,8 @@ export const TermPreview = memo(function TermPreview({ slug, category, className
         viewBox="0 0 296 152"
         aria-hidden="true"
         focusable="false"
+        data-tempo={["checkbox", "radio-button", "visible-focus", "tabs"].includes(slug) ? "quick"
+          : ["onboarding", "keyboard-navigation", "progressive-disclosure"].includes(slug) ? "slow" : undefined}
         data-notice={slug === "toast" || slug === "snackbar" ? "" : undefined}
       >
         {nearby && (comparison && slug === "dialog" ? <FindWindow /> : <Scene />)}
