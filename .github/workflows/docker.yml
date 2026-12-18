@@ -1,0 +1,38 @@
+name: UIlingo Docker
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 컨테이너 안에서 데이터와 코드 검사
+        run: docker buildx build --target verify --output type=cacheonly .
+      - name: 프로덕션 이미지 실행
+        run: docker compose up --build --wait --wait-timeout 120
+      - name: 로컬 HTTP와 HTTPS 경로 검사
+        run: |
+          for attempt in {1..15}; do
+            docker compose exec -T https test -s /data/caddy/pki/authorities/local/root.crt && break
+            sleep 1
+          done
+          docker compose cp https:/data/caddy/pki/authorities/local/root.crt "$RUNNER_TEMP/uilingo.crt"
+          curl -fsS --retry 5 --retry-connrefused --cacert "$RUNNER_TEMP/uilingo.crt" https://localhost:3443/terms/bottom-sheet -o /dev/null
+          curl -fsS http://127.0.0.1:3210/compare -o /dev/null
+          curl -fsS http://127.0.0.1:3210/sitemap.xml -o /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3210/terms/not-a-term)" = 404
+      - name: 임시 컨테이너 종료
+        if: always()
+        run: docker compose down
