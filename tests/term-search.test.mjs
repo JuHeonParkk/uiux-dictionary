@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { homeExamples, terms } from "../src/data/terms.ts";
-import { createTermSearch, getSearchData, termsHref } from "../src/lib/search.ts";
+import { createTermSearch, getSearchData, termsHref, matchRange } from "../src/lib/search.ts";
 
 const data = getSearchData(terms);
 const search = createTermSearch(data);
@@ -66,6 +66,26 @@ test("단일 일치와 추천을 구분하고 추천에도 분류와 중복 제�
   assert.deepEqual(slugs(find(phrase).suggestions), ["toast", "drawer"]);
   assert.deepEqual(slugs(find(phrase, "overlay").suggestions), ["drawer", "modal"]);
   assert.deepEqual(find(phrase, "input").suggestions, []);
+});
+
+test("초성은 한글 이름과 별칭에 적용하고 검색 위치는 원문 기준이다", () => {
+  assert.equal(search("ㅂㅌ").matches[0].slug, "bottom-sheet");
+  assert.equal(search("ㅂㅌ ㅅㅌ").matches[0].slug, "bottom-sheet");
+  assert.equal(search("ㅎㄷㅅㅌ").matches[0].slug, "bottom-sheet");
+  assert.equal(search("ㅌㅅㅌ", "feedback").matches[0].slug, "toast");
+  assert.deepEqual(search("ㅂㅌㅅㅌ", "input").matches, []);
+  assert.deepEqual(matchRange("바텀 시트", "ㅂㅌㅅㅌ"), { start: 0, end: 5 });
+  assert.deepEqual(matchRange("Bottom Sheet", "m-sh"), { start: 5, end: 9 });
+});
+
+test("오타는 결과 수에 포함하지 않고 선택한 분류에서만 교정한다", () => {
+  for (const query of ["바텀 시뜨", "바시트", "bottomshet", "bototm sheet", "bottomm sheet"]) {
+    const result = search(query);
+    assert.equal(result.matches.length, 0, query);
+    assert.equal(result.suggestions[0]?.slug, "bottom-sheet", query);
+  }
+  assert.deepEqual(search("바텀시뜨", "input").suggestions, []);
+  assert.deepEqual(search("빙글빙글 도는 버튼").suggestions, []);
 });
 
 test("목록 데이터에 상세 본문과 요청문을 싣지 않는다", () => {

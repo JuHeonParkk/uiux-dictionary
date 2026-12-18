@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useId, useRef, useState, type RefObject } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +13,13 @@ type SearchFieldProps = {
   action?: string;
   placeholder?: string;
   inputRef?: RefObject<HTMLInputElement | null>;
+  completion?: {
+    expanded: boolean;
+    listId: string;
+    activeId?: string;
+    onFocus: () => void;
+    onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+  };
   error?: string;
 };
 
@@ -23,6 +30,7 @@ export function SearchField({
   onSearch,
   action,
   inputRef,
+  completion,
   placeholder = "이름이나 생김새를 입력하세요",
   error,
 }: SearchFieldProps) {
@@ -58,8 +66,14 @@ export function SearchField({
         <input
           ref={input}
           id={id}
-          type="search"
+          type={completion ? "text" : "search"}
           name="q"
+          role={completion ? "combobox" : undefined}
+          aria-expanded={completion?.expanded}
+          aria-controls={completion?.expanded ? completion.listId : undefined}
+          aria-activedescendant={completion?.activeId}
+          aria-autocomplete={completion ? "list" : undefined}
+          onFocus={completion?.onFocus}
           autoComplete="off"
           enterKeyHint="search"
           spellCheck={false}
@@ -79,9 +93,11 @@ export function SearchField({
             onValueChange(event.currentTarget.value);
           }}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && (composing.current || event.nativeEvent.isComposing)) {
-              event.preventDefault();
+            if (composing.current || event.nativeEvent.isComposing) {
+              if (event.key === "Enter") event.preventDefault();
+              return;
             }
+            completion?.onKeyDown(event);
           }}
         />
         {displayed && (

@@ -4,7 +4,8 @@ import { ArrowRight, RotateCcw, SearchX } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FilterGroup } from "@/components/ui/filter-group";
-import { SearchField } from "@/components/ui/search-field";
+import { DictionarySearch } from "./dictionary-search";
+import { rememberSearch } from "./recent-searches";
 import { categories, type CategoryId } from "@/data/categories";
 import { createTermSearch, termsHref, type SearchData } from "@/lib/search";
 import { ResultList } from "./result-list";
@@ -40,6 +41,7 @@ export function TermSearch({ data, example }: TermSearchProps) {
   }
 
   function restart(value = "") {
+    if (value) rememberSearch(value);
     update(value, "");
     searchInput.current?.focus();
   }
@@ -56,7 +58,8 @@ export function TermSearch({ data, example }: TermSearchProps) {
           )}
         </div>
         <div className="grid min-w-0 gap-4">
-          <SearchField
+          <DictionarySearch
+            candidates={draft.value === query ? matches : searchTerms(draft.value, category).matches}
             label="용어 검색"
             inputRef={searchInput}
             value={draft.value}
@@ -72,12 +75,12 @@ export function TermSearch({ data, example }: TermSearchProps) {
         </div>
       </div>
       <section className="grid min-w-0 gap-4 border-t pt-6" aria-labelledby="results">
-        <h2 id="results" className="type-h3 md:type-h2">
-          <span role="status" aria-atomic="true" className="inline-flex flex-wrap items-baseline gap-2">
+        <div role="status" aria-atomic="true">
+          <h2 id="results" className="type-h3 inline-flex flex-wrap items-baseline gap-2 md:type-h2">
             {active ? "검색 결과" : "요소 둘러보기"}{" "}
             <span className="type-h3 text-primary tabular-nums">{matches.length}개</span>
-          </span>
-        </h2>
+          </h2>
+        </div>
         {matches.length ? (
           <ResultList key={JSON.stringify([query, category])} items={matches} query={query} category={category} mode={query.trim() ? "search" : "gallery"} />
         ) : (
@@ -96,7 +99,20 @@ export function TermSearch({ data, example }: TermSearchProps) {
           </div>
         )}
       </section>
-      {suggestions.length > 0 && (
+      {!matches.length && suggestions.length > 0 && (
+        <section className="grid gap-2" aria-label="비슷한 검색어">
+          <h2 className="type-h3">이 용어를 찾으셨나요?</h2>
+          <div className="flex flex-wrap gap-2">
+            {suggestions.map((term) => (
+              <Button key={term.slug} variant="secondary" onClick={() => {
+                rememberSearch(term.nameKo);
+                update(term.nameKo, category);
+              }}>{term.nameKo}</Button>
+            ))}
+          </div>
+        </section>
+      )}
+      {matches.length > 0 && suggestions.length > 0 && (
         <section className="grid gap-2" aria-labelledby="suggestions">
           <h2 id="suggestions" className="type-h3">함께 살펴볼 용어</h2>
           <ResultList items={suggestions} query={query} category={category} mode="related" />

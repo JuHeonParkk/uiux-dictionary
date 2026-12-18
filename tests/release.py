@@ -7,7 +7,7 @@ from xml.etree import ElementTree
 from playwright.sync_api import expect, sync_playwright
 
 from term_detail import check_clipboard, check_detail, check_practices
-from term_search import check_gallery, check_search
+from term_search import check_gallery, check_search, check_suggestions
 
 
 def verify_routes(page, origin):
@@ -54,7 +54,7 @@ def verify_routes(page, origin):
 
 def verify_journey(page):
     page.goto("/", wait_until="networkidle")
-    field = page.get_by_role("searchbox", name="용어 검색")
+    field = page.get_by_role("combobox", name="용어 검색")
     field.fill("아래에서 올라오는 패널")
     expect(field).to_have_value("아래에서 올라오는 패널")
     field.press("Enter")
@@ -93,6 +93,7 @@ if __name__ == "__main__":
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 verify_journey(page)
+                check_suggestions(page)
                 check_practices(page)
                 check_detail(page)
                 if engine == "chromium":
