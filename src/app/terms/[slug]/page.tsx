@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { comparisonFor, pairLabel } from "@/data/comparisons";
 import { ArrowRight, ArrowUpRight, CodeXml } from "lucide-react";
+import { pageMetadata } from "@/lib/site";
 import { SortPractice } from "@/features/term-preview/sort-practice";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -20,10 +21,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const term = findTerm((await params).slug);
   if (!term) notFound();
-  return {
-    title: term.nameKo + " (" + term.nameEn + ")",
-    description: term.definition,
-  };
+  return pageMetadata("/terms/" + term.slug, term.nameKo + " (" + term.nameEn + ")", term.definition);
 }
 
 export default async function TermPage({ params }: Props) {

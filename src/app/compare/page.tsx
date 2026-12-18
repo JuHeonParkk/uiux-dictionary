@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Comparison } from "@/features/compare/comparison";
+import { pageMetadata } from "@/lib/site";
 import { comparisonViews } from "@/features/compare/comparison-view";
 
-export const metadata = {
-  title: "용어 비교",
-  description: "모달과 다이얼로그, 바텀 시트와 드로어의 차이를 실제 동작과 예시로 비교하세요.",
-};
+export const metadata = pageMetadata(
+  "/compare", "용어 비교", "모달과 다이얼로그, 바텀 시트와 드로어의 차이를 실제 동작과 예시로 비교하세요.",
+);
 
 export default function ComparePage() {
   return (

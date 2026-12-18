@@ -22,11 +22,12 @@ export function HomeSearch({ examples }: { examples: string[] }) {
   return (
     <div className="grid w-full min-w-0 gap-2">
       <SearchField
+        action="/terms"
         label="용어 검색"
         placeholder={compact ? "어떤 UI를 찾으세요?" : undefined}
         value={query}
         onValueChange={setQuery}
-        onSearch={() => router.push(termsHref(query))}
+        onSearch={(value) => router.push(termsHref(value))}
       />
       <ul aria-label="검색 예문" className="flex flex-wrap gap-2">
         {examples.map((phrase, index) => (
@@ -34,6 +35,7 @@ export function HomeSearch({ examples }: { examples: string[] }) {
             <Link
               className="type-small flex min-h-11 items-center rounded-full bg-inverse px-4 py-2 transition-colors hover:bg-selected hover:text-ink focus-visible:outline-focus-inverse"
               href={termsHref(phrase)}
+              prefetch={false}
             >
               {phrase}
             </Link>

@@ -1,13 +1,15 @@
+import { description, siteOrigin, siteTitle } from "@/lib/site";
 import type { Metadata } from "next";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
   title: {
-    default: "UIlingo | 개발자를 위한 UI/UX 사전",
+    default: siteTitle,
     template: "%s | UIlingo",
   },
-  description: "일상 표현으로 UI 요소를 찾고, 비슷한 용어의 차이와 AI 요청문을 확인하세요.",
+  description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

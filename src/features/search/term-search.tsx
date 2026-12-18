@@ -61,7 +61,7 @@ export function TermSearch({ data, example }: TermSearchProps) {
             inputRef={searchInput}
             value={draft.value}
             onValueChange={(value) => update(value, category)}
-            onSearch={() => update(draft.value, category)}
+            onSearch={(value) => update(value, category)}
           />
           <FilterGroup
             label="분류"
