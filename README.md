@@ -81,6 +81,17 @@ Remove-Item -LiteralPath $ca.FullName
 
 설명과 출처를 검토한 날을 `updatedAt`에 기록합니다. 용어를 추가하거나 분류를 변경하면 [데이터 테스트](tests/term-data.test.mjs)의 예상 목록도 함께 검토하세요.
 
+## 출시 전 검증
+
+로컬 Compose 환경을 실행한 뒤 다음 명령으로 세 브라우저의 검색·상세·비교 흐름과 키보드 조작을 확인합니다. Chromium에서는 34개 대표 주소와 31개 요청문, 실제 브라우저 클립보드, 404 처리, 움직임 감소도 확인합니다.
+
+```powershell
+uv run --python 3.11 --with playwright==1.63.0 python -m playwright install chromium firefox webkit
+uv run --python 3.11 --with playwright==1.63.0 python -B tests/release.py
+```
+
+`--browser chromium`, `--browser firefox`, `--browser webkit` 중 하나로 범위를 좁힐 수 있습니다. 로컬 HTTP 포트를 바꿨다면 `--port`, 빌드의 대표 주소를 바꿨다면 `--origin`을 지정합니다. 실제 복사 검사는 테스트 전용 헤드리스 Chromium에서 진행합니다. 개발용 디자인 시스템에서는 모의 클립보드로 거부·재시도를 검사합니다.
+
 ## 검증 및 실행
 
 - `npm run lint`로 ESLint 규칙을 검사합니다.
@@ -91,7 +102,7 @@ Remove-Item -LiteralPath $ca.FullName
 - `npm run build`로 프로덕션 빌드를 생성합니다.
 - 개발 서버를 종료한 뒤 `npm start`로 빌드 결과를 실행합니다.
 
-개발 서버가 실행 중일 때 다음 명령으로 반응형 배치, 한글 입력, 키보드 조작과 복사 피드백을 검사합니다. 복사 테스트는 별도의 모의 클립보드를 사용합니다.
+개발 서버가 실행 중일 때 다음 명령으로 반응형 배치, 한글 입력, 키보드 조작과 복사 피드백을 검사합니다. 디자인 시스템 검사는 모의 클립보드를 사용합니다.
 
 ```powershell
 uv run --python 3.11 --with playwright==1.63.0 python -m playwright install chromium
