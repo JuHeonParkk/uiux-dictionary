@@ -6,6 +6,7 @@ export const categories = [
   { id: "overlay", name: "오버레이" },
   { id: "feedback", name: "상태와 피드백" },
   { id: "ux", name: "UX와 접근성" },
+  { id: "design", name: "디자인 기초" },
 ] as const;
 
 export type CategoryId = (typeof categories)[number]["id"];

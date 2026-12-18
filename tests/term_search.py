@@ -92,10 +92,10 @@ def check_search(page: Page) -> None:
     field.press("Escape")
     overlay = page.get_by_role("radio", name="오버레이")
     expect(overlay).to_be_checked()
-    expect(count).to_have_text("검색 결과 5개")
+    expect(count).to_have_text("검색 결과 8개")
     assert urlsplit(page.url).query == "category=overlay"
     page.get_by_role("button", name="초기화").click()
-    expect(count).to_have_text("요소 둘러보기 31개")
+    expect(count).to_have_text("요소 둘러보기 60개")
     expect(field).to_have_value("")
     assert page.url.endswith("/terms")
 
@@ -152,14 +152,14 @@ def check_search(page: Page) -> None:
     page.get_by_role("link", name="검색 결과").click()
     restored()
     page.goto("/terms?category=unknown", wait_until="networkidle")
-    expect(count).to_have_text("요소 둘러보기 31개")
+    expect(count).to_have_text("요소 둘러보기 60개")
     expect(page.get_by_role("radio", name="전체", exact=True)).to_be_checked()
 
 
 def check_gallery(page: Page) -> None:
     previews = page.locator("main figure > svg")
     expect(previews.first).to_be_visible()
-    assert 0 < previews.count() < 31
+    assert 0 < previews.count() < 60
     expect(page.locator("figure :is(a,button,input,[tabindex])")).to_have_count(0)
     for width, columns in [(320, 1), (360, 1), (768, 2), (1024, 3), (1440, 3)]:
         page.set_viewport_size({"width": width, "height": 800})
@@ -183,7 +183,14 @@ def check_gallery(page: Page) -> None:
         page.evaluate("document.documentElement.style.removeProperty('font-size')")
 
     assert len({previews.nth(i).bounding_box()["y"] for i in range(3)}) == 1
-    for index in range(31):
+    # Only the link area navigates. Illustrations never act as demo controls.
+    previews.first.click(position={"x": 64, "y": 64})
+    assert urlsplit(page.url).path == "/terms"
+    assert previews.first.evaluate("""svg => {
+        const box = svg.getBoundingClientRect();
+        return svg.contains(document.elementFromPoint(box.x+64, box.y+64));
+    }""")
+    for index in range(60):
         preview = previews.nth(index)
         preview.scroll_into_view_if_needed()
         expect(preview).to_have_attribute("data-active", "")
@@ -196,7 +203,7 @@ def check_gallery(page: Page) -> None:
                     svg.dataset.tempo === "quick" ? 3670 : svg.dataset.tempo === "slow" ? 4070 :
                     svg.closest("li").querySelector("a").pathname === "/terms/loading-spinner" ? 1000 : 3870));
         }"""), (index, preview.locator("xpath=../..").locator("a").first.get_attribute("href"))
-    expect(previews).to_have_count(31)
+    expect(previews).to_have_count(60)
     expect(previews.first).not_to_have_attribute("data-active", "")
     expect(previews.first.locator(":scope > *")).to_have_count(0)
     assert page.locator("main figure > svg:has(> *)").count() < previews.count() // 2
@@ -204,7 +211,7 @@ def check_gallery(page: Page) -> None:
     expect(previews.first.locator("rect").first).to_be_visible()
     previews.last.scroll_into_view_if_needed()
     page.emulate_media(reduced_motion="reduce")
-    expect(page.locator("figcaption")).to_have_count(31)
+    expect(page.locator("figcaption")).to_have_count(60)
     page.wait_for_function("!document.querySelector('main').getAnimations({subtree:true}).length")
     page.emulate_media(reduced_motion="no-preference")
     page.wait_for_function("""document.querySelector('li:last-child figure svg')

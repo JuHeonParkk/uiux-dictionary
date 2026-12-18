@@ -1,5 +1,5 @@
 import {
-  ChevronRight, Columns3, Layers, ListFilter, MessageSquare, PanelBottom, PanelLeft, Route, Scan,
+  ChevronRight, Columns3, Layers, Palette, ListFilter, MessageSquare, PanelBottom, PanelLeft, Route, Scan,
 } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -21,7 +21,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 const icons = {
   layout: Columns3, navigation: Route, input: ListFilter,
-  overlay: Layers, feedback: MessageSquare, ux: Scan,
+  overlay: Layers, feedback: MessageSquare, ux: Scan, design: Palette,
 };
 
 function termIcon({ slug, category }: SearchTerm) {
@@ -79,13 +79,13 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
           <li
             key={term.slug}
             className={cn(
-              "relative grid min-w-0 gap-2",
-              compact ? "py-4" : "rounded-lg border p-4 transition-colors hover:border-primary has-[:focus-visible]:border-primary",
+              "grid min-w-0 gap-2",
+              compact ? "py-4" : "rounded-lg border p-4 transition-colors has-[a:hover]:border-primary has-[:focus-visible]:border-primary",
               gallery && "content-start md:row-span-3 md:grid-rows-subgrid",
               mode === "search" && "@[42rem]/list:grid-cols-[296px_minmax(0,1fr)] @[42rem]/list:items-center @[42rem]/list:gap-x-6 @[42rem]/list:px-6",
             )}
           >
-            <div className={cn("flex min-w-0 items-center gap-4", mode === "search" && "@[42rem]/list:col-start-2")}>
+            <div className={cn("relative flex min-w-0 items-center gap-4", mode === "search" && "@[42rem]/list:col-start-2")}>
               {!gallery && (
                 <span className="hidden size-12 shrink-0 place-items-center rounded-lg bg-selected text-primary @[42rem]/list:grid">
                   <Icon size={24} aria-hidden="true" />
