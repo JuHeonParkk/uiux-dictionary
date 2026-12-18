@@ -20,6 +20,32 @@ npm run dev
 
 [검색 주소 예시](http://localhost:3000/terms?q=bottom+sheet&category=overlay)처럼 `q`와 `category`로 조건을 공유합니다. 브라우저에서 검색하므로 키 입력마다 서버에 질의하지 않습니다. 상세에서 ‘검색 결과’를 누르거나 뒤로 가면 목록으로 돌아옵니다.
 
+## Docker Desktop에서 실행
+
+Windows PowerShell 7에서 Docker Desktop의 Linux 컨테이너 엔진을 실행하고 프로젝트 루트에서 다음 명령을 사용합니다.
+
+```powershell
+./scripts/deploy-local.ps1
+```
+
+스크립트는 로컬 Docker 컨텍스트에서 테스트와 정적 검사를 진행하고 Next.js standalone 이미지를 빌드합니다. 웹 서버와 Caddy를 실행한 뒤 갤러리 응답을 확인합니다. 실행 중인 컨테이너를 업데이트할 때도 같은 명령을 사용합니다. 3210번과 3443번 포트를 다른 프로세스가 점유하고 있다면 먼저 확인하세요.
+
+- 기본 접속 주소는 [http://localhost:3210](http://localhost:3210)입니다. 두 포트 모두 PC의 루프백 주소에만 연결됩니다.
+- HTTPS 점검 주소는 [https://localhost:3443](https://localhost:3443)입니다. Caddy가 로컬 인증 기관으로 인증서를 발급합니다. 운영체제의 신뢰 저장소를 변경하지 않으므로 브라우저 경고가 나타날 수 있습니다. 아래 명령은 해당 인증 기관의 공개 인증서로 이 연결만 검증합니다.
+- 대표 주소, 사이트맵, 공유 이미지의 기본 주소는 `http://localhost:3210`입니다. 바꾸려면 `SITE_URL` 환경 변수에 기본 주소를 지정한 뒤 이미지를 다시 빌드합니다.
+- GitHub Actions는 PR과 main에서 컨테이너 검사와 HTTP·HTTPS 테스트를 실행합니다. 실행이 끝나면 임시 환경을 닫습니다. 이 PC에 반영하는 단계는 로컬 배포 스크립트가 담당합니다.
+
+```powershell
+docker compose ps
+docker compose logs --tail 100
+$ca = New-TemporaryFile
+docker compose cp https:/data/caddy/pki/authorities/local/root.crt $ca.FullName
+curl.exe --cacert $ca.FullName -fsS https://localhost:3443/terms -o NUL
+Remove-Item -LiteralPath $ca.FullName
+```
+
+`docker compose down`은 로컬 서비스를 중지합니다. Caddy 데이터 볼륨은 유지됩니다. 인증 기관 개인 키가 들어 있는 볼륨은 외부에 공유하지 마세요.
+
 ## 디자인 시스템
 
 개발 서버의 [디자인 시스템](http://localhost:3000/design-system)에서 검색창·필터·버튼·배지와 색상, 글자 스타일을 확인합니다. 프로덕션 빌드에서는 이 경로에 404를 반환합니다.
@@ -60,6 +86,7 @@ npm run dev
 - `npm run lint`로 ESLint 규칙을 검사합니다.
 - `npm run test:terms`로 발행 주소, 분류, 필수 항목, 관련 용어, 홈 예문과 출처 형식을 검사합니다. Node.js 22.14.0의 TypeScript 타입 제거 기능을 사용합니다.
 - `npm run test:search`로 검색 순위, 분류 조합, 추천과 주소 생성을 검사합니다.
+- `npm run test:compare`로 두 비교 주제와 발행 용어의 연결을 검사합니다.
 - `npm run typecheck`로 라우트 타입을 생성하고 TypeScript를 검사합니다.
 - `npm run build`로 프로덕션 빌드를 생성합니다.
 - 개발 서버를 종료한 뒤 `npm start`로 빌드 결과를 실행합니다.

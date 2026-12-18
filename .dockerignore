@@ -1,0 +1,14 @@
+**
+!package*.json
+!tsconfig.json
+!next.config.ts
+!src/
+!src/**
+!public/
+!public/**
+!tests/
+!tests/*.mjs
+!eslint.config.mjs
+**/.env*
+**/*.pem
+**/*.key

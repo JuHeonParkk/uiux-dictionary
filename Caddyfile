@@ -1,0 +1,10 @@
+{
+    auto_https disable_redirects
+    skip_install_trust
+    admin off
+}
+
+https://localhost:8443 {
+    tls internal
+    reverse_proxy web:3000
+}
