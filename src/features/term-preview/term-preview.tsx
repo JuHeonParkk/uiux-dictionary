@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, type ReactElement } from "react";
+import { memo, useEffect, useRef, useState, type ReactElement } from "react";
 import type { TermSlug } from "@/data/terms";
 import { cn } from "@/lib/utils";
 import { Field, Focus, Loading, Messages, Select, Selection } from "./control-scenes";
@@ -42,23 +42,30 @@ const previews = {
   "progressive-disclosure": ["알림 설정에서 추가 옵션 공개", () => <Disclosure advanced />],
 } satisfies Record<TermSlug, [string, () => ReactElement]>;
 
-export const TermPreview = memo(function TermPreview({ slug, className, comparison = false }: {
+export const TermPreview = memo(function TermPreview({ slug, className, comparison = false, defer = false }: {
   slug: TermSlug;
   className?: string;
   comparison?: boolean;
+  defer?: boolean;
 }) {
+  const [seen, setSeen] = useState(false);
   const stage = useRef<SVGSVGElement>(null);
   const [caption, Scene] = previews[slug];
 
   useEffect(() => {
     const target = stage.current;
-    if (!target || !("IntersectionObserver" in window)) return;
+    if (!target) return;
+    if (!("IntersectionObserver" in window)) {
+      const frame = requestAnimationFrame(() => setSeen(true));
+      return () => cancelAnimationFrame(frame);
+    }
     let visible = false;
     function sync() {
       target?.toggleAttribute("data-active", visible && !document.hidden);
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (visible && defer) setSeen(true);
       sync();
     });
     observer.observe(target);
@@ -68,7 +75,7 @@ export const TermPreview = memo(function TermPreview({ slug, className, comparis
       document.removeEventListener("visibilitychange", sync);
       target.removeAttribute("data-active");
     };
-  }, [slug]);
+  }, [slug, defer]);
 
   return (
     <figure className={cn("grid min-w-0 justify-items-center gap-2", className)}>
@@ -81,7 +88,7 @@ export const TermPreview = memo(function TermPreview({ slug, className, comparis
         focusable="false"
         data-notice={slug === "toast" || slug === "snackbar" ? "" : undefined}
       >
-        {comparison && slug === "dialog" ? <FindWindow /> : <Scene />}
+        {(!defer || seen) && (comparison && slug === "dialog" ? <FindWindow /> : <Scene />)}
       </svg>
       <figcaption className={comparison ? "sr-only" : "type-small text-center text-slate"}>
         {comparison && slug === "dialog" ? "본문 위에 문서 찾기 창 열기" : caption}

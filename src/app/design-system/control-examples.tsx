@@ -31,7 +31,7 @@ export function ControlExamples({ prompt }: { prompt: string }) {
               setInput(value);
               if (!value) setSubmitted("");
             }}
-            onSearch={setSubmitted}
+            onSearch={(value) => setSubmitted(value.trim())}
             error={showError ? "검색 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요." : undefined}
           />
           <FilterGroup

@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { pageMetadata, siteTitle } from "@/lib/site";
 import { BottomSheetExample } from "@/components/brand/bottom-sheet-example";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HomeSearch } from "@/features/search/home-search";
 import { homeExamples } from "@/data/terms";
+
+export const metadata = { ...pageMetadata("/", siteTitle), title: { absolute: siteTitle } };
 
 export default function Home() {
   return (
@@ -22,6 +25,7 @@ export default function Home() {
           </div>
           <Link
             href="/terms/bottom-sheet"
+            prefetch={false}
             aria-label="바텀 시트 상세 보기"
             className="hidden shrink-0 rounded-xl focus-visible:outline-focus-inverse @[62rem]:block"
           >

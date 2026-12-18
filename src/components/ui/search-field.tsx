@@ -10,6 +10,7 @@ type SearchFieldProps = {
   value: string;
   onValueChange: (value: string) => void;
   onSearch: (value: string) => void;
+  action?: string;
   placeholder?: string;
   inputRef?: RefObject<HTMLInputElement | null>;
   error?: string;
@@ -20,6 +21,7 @@ export function SearchField({
   value,
   onValueChange,
   onSearch,
+  action,
   inputRef,
   placeholder = "이름이나 생김새를 입력하세요",
   error,
@@ -33,12 +35,13 @@ export function SearchField({
 
   return (
     <form
+      action={action}
       role="search"
       aria-label={label}
       className="@container/search grid min-w-0 gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!composing.current) onSearch(value.trim());
+        if (!composing.current) onSearch(input.current?.value ?? value);
       }}
     >
       <label className="sr-only" htmlFor={id}>{label}</label>
@@ -59,6 +62,7 @@ export function SearchField({
           name="q"
           autoComplete="off"
           enterKeyHint="search"
+          spellCheck={false}
           placeholder={placeholder}
           className="type-body min-h-12 min-w-0 flex-1 placeholder:text-slate focus-visible:outline-hidden [&::-webkit-search-cancel-button]:appearance-none"
           value={displayed}

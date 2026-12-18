@@ -1,14 +1,22 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { homeExamples, terms } from "@/data/terms";
 import { TermSearch } from "@/features/search/term-search";
+import { pageMetadata } from "@/lib/site";
 import { getSearchData } from "@/lib/search";
 
-export const metadata = { title: "전체 용어" };
+export const metadata = pageMetadata("/terms", "전체 용어", "이름과 일상 표현으로 UI/UX 용어를 찾고 분류별 동작 예시를 확인하세요.");
 
 export default function TermsPage() {
   return (
     <Suspense fallback={<p role="status">용어를 불러오는 중…</p>}>
-      <TermSearch data={getSearchData(terms)} example={homeExamples[0].phrase} />
+      <InitialResults />
     </Suspense>
   );
+}
+
+// 첫 요청에서는 URL에 맞는 목록을 HTML로 보내고, 이후 입력은 브라우저에서 처리한다.
+async function InitialResults() {
+  await connection();
+  return <TermSearch data={getSearchData(terms)} example={homeExamples[0].phrase} />;
 }

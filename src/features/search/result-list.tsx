@@ -32,7 +32,7 @@ export function ResultList({ items, query, category, mode }: ResultListProps) {
 
   return (
     <ul className={cn("@container/list grid min-w-0", gallery ? "gap-6 md:grid-cols-2 lg:grid-cols-3" : compact ? "divide-y" : "gap-4")}>
-      {items.map((term) => {
+      {items.map((term, index) => {
         const Icon = termIcon(term);
         return (
           <li
@@ -40,7 +40,7 @@ export function ResultList({ items, query, category, mode }: ResultListProps) {
             className={cn(
               "grid min-w-0 gap-2",
               compact ? "py-4" : "rounded-lg border p-4",
-              gallery && "content-start",
+              gallery && "content-start [content-visibility:auto] [contain-intrinsic-block-size:auto_296px]",
               mode === "search" && "@[42rem]/list:grid-cols-[296px_minmax(0,1fr)] @[42rem]/list:items-center @[42rem]/list:gap-x-6 @[42rem]/list:px-6",
             )}
           >
@@ -74,6 +74,7 @@ export function ResultList({ items, query, category, mode }: ResultListProps) {
             {!compact && (
               <TermPreview
                 slug={term.slug}
+                defer={index >= 3}
                 className={mode === "search" ? "@[42rem]/list:col-start-1 @[42rem]/list:row-start-1" : undefined}
               />
             )}
