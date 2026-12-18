@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test:terms": "node --experimental-strip-types --test tests/term-data.test.mjs",
     "test:search": "node --experimental-strip-types --test tests/term-search.test.mjs",
+    "test:compare": "node --experimental-strip-types --test tests/comparisons.test.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {

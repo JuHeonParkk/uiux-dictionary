@@ -1,4 +1,3 @@
-import { BookOpen } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -8,7 +7,7 @@ import { SearchReturnLink } from "@/features/search/search-links";
 export default function NotFound() {
   return (
     <>
-      <SiteHeader links={[{ href: "/terms", label: "전체 용어", icon: BookOpen }]} />
+      <SiteHeader />
       <main id="main" tabIndex={-1} className="page-width flex flex-1 flex-col justify-center gap-4 py-6">
         <div className="grid gap-2">
           <p className="type-label text-primary">404</p>

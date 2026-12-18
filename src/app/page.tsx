@@ -1,16 +1,13 @@
-import { BookOpen } from "lucide-react";
 import Link from "next/link";
 import { BottomSheetExample } from "@/components/brand/bottom-sheet-example";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HomeSearch } from "@/features/search/home-search";
 import { homeExamples } from "@/data/terms";
 
-const links = [{ label: "전체 용어", href: "/terms", icon: BookOpen }];
-
 export default function Home() {
   return (
     <>
-      <SiteHeader links={links} />
+      <SiteHeader />
       <main id="main" tabIndex={-1} className="flex flex-1 items-center bg-midnight py-6 text-paper">
         <div className="page-width @container flex items-center justify-between gap-6">
           <div className="grid w-full min-w-0 max-w-[616px] justify-items-start gap-6">

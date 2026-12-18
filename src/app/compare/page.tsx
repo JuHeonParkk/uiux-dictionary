@@ -1,0 +1,25 @@
+import { Suspense } from "react";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { Comparison } from "@/features/compare/comparison";
+import { comparisonViews } from "@/features/compare/comparison-view";
+
+export const metadata = {
+  title: "용어 비교",
+  description: "모달과 다이얼로그, 바텀 시트와 드로어의 차이를 실제 동작과 예시로 비교하세요.",
+};
+
+export default function ComparePage() {
+  return (
+    <>
+      <SiteHeader section="compare" />
+      <main id="main" tabIndex={-1} className="page-width flex flex-1 flex-col gap-6 py-6">
+        <h1 className="type-h2 md:type-h1">용어 비교</h1>
+        <Suspense fallback={<p role="status">비교 내용을 불러오는 중…</p>}>
+          <Comparison topics={comparisonViews()} />
+        </Suspense>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

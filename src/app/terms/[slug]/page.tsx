@@ -1,4 +1,6 @@
-import { ArrowUpRight, CodeXml } from "lucide-react";
+import Link from "next/link";
+import { comparisonFor, pairLabel } from "@/data/comparisons";
+import { ArrowRight, ArrowUpRight, CodeXml } from "lucide-react";
 import { SortPractice } from "@/features/term-preview/sort-practice";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -27,6 +29,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function TermPage({ params }: Props) {
   const term = findTerm((await params).slug);
   if (!term) notFound();
+  const topic = comparisonFor(term.slug);
   const category = categories.find(({ id }) => id === term.category);
   return (
     <>
@@ -71,6 +74,13 @@ export default async function TermPage({ params }: Props) {
         <h2 className="type-h3">비슷한 용어와 어떻게 다른가요?</h2>
         <p>{term.comparisons}</p>
         <div className="flex flex-wrap gap-4">
+          {topic && (
+            <Link href={"/compare?pair=" + topic.pair}
+              className="type-label inline-flex min-h-11 items-center gap-2 text-primary hover:underline">
+              {pairLabel(topic.terms.map((slug) => findTerm(slug)?.nameKo ?? slug))} 비교
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          )}
           {term.relatedSlugs.map((slug) => {
             const related = findTerm(slug);
             return related && (
