@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Field, Focus, Loading, Messages, Select, Selection } from "./control-scenes";
 import { Breadcrumb, Card, LayoutScene, MenuScene, Onboarding } from "./layout-scenes";
 import { Disclosure, FindWindow, Message, Panel, Tooltip, WindowScene } from "./panels";
+import { watchPreview } from "./viewport";
 import styles from "./preview.module.css";
 
 const previews = {
@@ -48,34 +49,14 @@ export const TermPreview = memo(function TermPreview({ slug, className, comparis
   comparison?: boolean;
   defer?: boolean;
 }) {
-  const [seen, setSeen] = useState(false);
+  const [nearby, setNearby] = useState(!defer);
   const stage = useRef<SVGSVGElement>(null);
   const [caption, Scene] = previews[slug];
 
   useEffect(() => {
     const target = stage.current;
-    if (!target) return;
-    if (!("IntersectionObserver" in window)) {
-      const frame = requestAnimationFrame(() => setSeen(true));
-      return () => cancelAnimationFrame(frame);
-    }
-    let visible = false;
-    function sync() {
-      target?.toggleAttribute("data-active", visible && !document.hidden);
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible && defer) setSeen(true);
-      sync();
-    });
-    observer.observe(target);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", sync);
-      target.removeAttribute("data-active");
-    };
-  }, [slug, defer]);
+    if (target) return watchPreview(target, setNearby);
+  }, [slug]);
 
   return (
     <figure className={cn("grid min-w-0 justify-items-center gap-2", className)}>
@@ -88,7 +69,7 @@ export const TermPreview = memo(function TermPreview({ slug, className, comparis
         focusable="false"
         data-notice={slug === "toast" || slug === "snackbar" ? "" : undefined}
       >
-        {(!defer || seen) && (comparison && slug === "dialog" ? <FindWindow /> : <Scene />)}
+        {nearby && (comparison && slug === "dialog" ? <FindWindow /> : <Scene />)}
       </svg>
       <figcaption className={comparison ? "sr-only" : "type-small text-center text-slate"}>
         {comparison && slug === "dialog" ? "본문 위에 문서 찾기 창 열기" : caption}

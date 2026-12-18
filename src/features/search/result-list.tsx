@@ -1,8 +1,10 @@
 import {
   ChevronRight, Columns3, Layers, ListFilter, MessageSquare, PanelBottom, PanelLeft, Route, Scan,
 } from "lucide-react";
+import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { badgeVariants } from "@/components/ui/badge";
 import { categories, type CategoryId } from "@/data/categories";
 import { TermPreview } from "@/features/term-preview/term-preview";
 import { termsHref, type SearchTerm } from "@/lib/search";
@@ -26,13 +28,39 @@ type ResultListProps = {
   mode: "gallery" | "search" | "related";
 };
 
-export function ResultList({ items, query, category, mode }: ResultListProps) {
+export const ResultList = memo(function ResultList({ items, query, category, mode }: ResultListProps) {
   const gallery = mode === "gallery";
   const compact = mode === "related";
+  const [limit, setLimit] = useState(3);
+  const more = useRef<HTMLLIElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const focusNext = useRef<number | null>(null);
+  const visible = items.slice(0, limit);
+
+  useEffect(() => {
+    if (focusNext.current !== null) {
+      list.current?.children[focusNext.current]?.querySelector<HTMLAnchorElement>("a")?.focus();
+      focusNext.current = null;
+    }
+    const target = more.current;
+    if (!target || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || target.contains(document.activeElement)) return;
+      observer.disconnect();
+      setLimit(limit + 6);
+    }, { rootMargin: "480px 0px" });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [limit, items]);
+
+  function showAll() {
+    focusNext.current = limit;
+    setLimit(items.length);
+  }
 
   return (
-    <ul className={cn("@container/list grid min-w-0", gallery ? "gap-6 md:grid-cols-2 lg:grid-cols-3" : compact ? "divide-y" : "gap-4")}>
-      {items.map((term, index) => {
+    <ul ref={list} className={cn("@container/list grid min-w-0", gallery ? "gap-6 md:grid-cols-2 lg:grid-cols-3" : compact ? "divide-y" : "gap-4")}>
+      {visible.map((term, index) => {
         const Icon = termIcon(term);
         return (
           <li
@@ -65,7 +93,7 @@ export function ResultList({ items, query, category, mode }: ResultListProps) {
                       <span className="type-term text-slate" lang="en">{term.nameEn}</span>
                     </Link>
                   </h3>
-                  <Badge>{categories.find(({ id }) => id === term.category)?.name}</Badge>
+                  <span className={badgeVariants()}>{categories.find(({ id }) => id === term.category)?.name}</span>
                   <ChevronRight size={18} className="shrink-0 text-slate" aria-hidden="true" />
                 </div>
                 {!gallery && <p className="text-slate">{term.definition}</p>}
@@ -82,6 +110,11 @@ export function ResultList({ items, query, category, mode }: ResultListProps) {
           </li>
         );
       })}
+      {limit < items.length && (
+        <li ref={more} className="col-span-full grid">
+          <Button variant="outline" onClick={showAll}>나머지 {items.length - limit}개 모두 보기</Button>
+        </li>
+      )}
     </ul>
   );
-}
+});

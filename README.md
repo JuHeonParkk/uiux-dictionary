@@ -77,6 +77,10 @@ Remove-Item -LiteralPath $ca.FullName
 
 [분류 목록](src/data/categories.ts)의 순서가 필터 순서이고, [용어 목록](src/data/terms.ts)의 순서가 기본 갤러리 순서입니다. 기존 상세 주소를 유지하려면 발행한 `slug`를 그대로 두세요. 별칭은 `aliases`에, 화면의 모양과 동작을 설명하는 표현은 `searchPhrases`에 씁니다. 홈 예문은 `homeSlugs`가 가리키는 용어의 첫 번째 일상 표현을 사용합니다.
 
+전체 용어는 첫 3개를 먼저 보여 주고 스크롤에 따라 6개씩 추가합니다. 키보드로 목록 끝의 버튼을 누르면 남은 결과를 모두 펼칩니다. 검색과 개수 집계는 항상 전체 데이터에 적용합니다.
+
+본문이나 UI 문구를 수정한 뒤에는 `uv run --python 3.11 --with fonttools==4.60.1 --with brotli==1.1.0 python scripts/subset_font.py`로 Pretendard Variable의 글자 모음을 갱신합니다. OFL 라이선스에 따라 수정한 글꼴의 이름을 UIlingo로 바꾸고 원본 라이선스를 함께 제공합니다.
+
 용어를 추가할 때는 [미리보기 목록](src/features/term-preview/term-preview.tsx)에도 같은 `slug`로 동작 설명과 예시를 연결합니다. 움직임 감소를 설정하면 예시가 결과 장면에서 멈춥니다.
 
 설명과 출처를 검토한 날을 `updatedAt`에 기록합니다. 용어를 추가하거나 분류를 변경하면 [데이터 테스트](tests/term-data.test.mjs)의 예상 목록도 함께 검토하세요.

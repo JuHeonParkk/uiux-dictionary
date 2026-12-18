@@ -79,7 +79,7 @@ export function TermSearch({ data, example }: TermSearchProps) {
           </span>
         </h2>
         {matches.length ? (
-          <ResultList items={matches} query={query} category={category} mode={query.trim() ? "search" : "gallery"} />
+          <ResultList key={JSON.stringify([query, category])} items={matches} query={query} category={category} mode={query.trim() ? "search" : "gallery"} />
         ) : (
           <div className="grid justify-items-start gap-6 rounded-xl bg-mist p-6">
             <div className="grid gap-2">
