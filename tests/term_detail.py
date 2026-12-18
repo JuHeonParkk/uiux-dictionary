@@ -44,6 +44,72 @@ def check_detail(page: Page) -> None:
         assert page.evaluate("document.documentElement.scrollWidth") == width
 
 
+def check_practices(page: Page) -> None:
+    def open_demo(slug):
+        page.goto("/terms/" + slug, wait_until="networkidle")
+        region = page.get_by_role("region", name="직접 해보기", exact=True)
+        expect(region).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        return region
+
+    page.set_viewport_size({"width": 320, "height": 720})
+    for slug, label in [("modal", "파일 삭제"), ("drawer", "메뉴 열기")]:
+        demo = open_demo(slug)
+        trigger = demo.get_by_role("button", name=label)
+        trigger.focus()
+        trigger.press("Enter")
+        dialog = demo.get_by_role("dialog")
+        expect(dialog).to_be_visible()
+        assert dialog.evaluate("d => d.contains(document.activeElement) && d.scrollWidth <= d.clientWidth")
+        page.keyboard.press("Escape")
+        expect(trigger).to_be_focused()
+        trigger.click()
+        dialog.get_by_role("button", name="삭제" if slug == "modal" else "보낸 편지함", exact=True).click()
+        expect(dialog).not_to_be_visible()
+        expect(demo.get_by_role("status")).to_contain_text("삭제했어요" if slug == "modal" else "보낸 편지함")
+        if slug == "modal":
+            demo.get_by_role("button", name="파일 복원").click()
+            expect(trigger).to_be_visible()
+
+    demo = open_demo("accordion")
+    question = demo.locator("summary").first
+    question.press("Enter")
+    expect(demo.locator("details p").first).to_be_visible()
+    question.press("Space")
+    expect(demo.locator("details p").first).not_to_be_visible()
+
+    demo = open_demo("tabs")
+    tabs = demo.get_by_role("tab")
+    tabs.first.press("ArrowRight")
+    expect(tabs.last).to_be_focused()
+    expect(tabs.last).to_have_attribute("aria-selected", "true")
+    expect(demo.get_by_role("tabpanel")).to_contain_text("한 손")
+    tabs.last.press("Home")
+    expect(tabs.first).to_be_focused()
+
+    demo = open_demo("toast")
+    demo.get_by_role("button", name="예시 저장").click()
+    expect(demo.get_by_role("status")).to_contain_text("저장했어요")
+    demo.get_by_role("textbox").fill("수정 중")
+    expect(demo.get_by_role("status")).to_be_empty(timeout=4500)
+    expect(demo.get_by_role("textbox")).to_be_focused()
+
+    demo = open_demo("snackbar")
+    demo.get_by_role("button", name="파일 삭제").click()
+    demo.get_by_role("button", name="실행 취소").click()
+    expect(demo.get_by_text("기획안.pdf")).to_be_visible()
+    expect(demo.get_by_role("button", name="파일 삭제")).to_be_focused()
+
+    for slug, role in [("checkbox", "checkbox"), ("radio-button", "radio")]:
+        choices = open_demo(slug).get_by_role(role)
+        choices.last.check()
+        expect(choices.last).to_be_checked()
+        assert choices.first.is_checked() == (role == "checkbox")
+    country = open_demo("select").get_by_role("combobox", name="배송 국가")
+    country.select_option(label="일본")
+    expect(country).to_have_value("일본")
+
+
 def check_clipboard(page: Page) -> None:
     # Run only in an isolated Chromium test profile.
     page.context.grant_permissions(["clipboard-write", "clipboard-read"])
@@ -77,6 +143,7 @@ if __name__ == "__main__":
             page = browser.new_page(base_url=f"http://127.0.0.1:{args.port}", locale="ko-KR")
             check_detail(page)
             check_clipboard(page)
+            check_practices(page)
             print("Detail and browser clipboard checks passed.")
         finally:
             browser.close()

@@ -1,0 +1,18 @@
+.dialog {
+  --enter: translateY(16px);
+}
+
+.dialog[data-drawer] {
+  --enter: translateX(-100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open], .notice {
+    animation: reveal 240ms ease-out;
+  }
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: var(--enter, translateY(8px)); }
+  to { opacity: 1; transform: translate(0); }
+}

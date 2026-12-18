@@ -2,15 +2,32 @@ import Link from "next/link";
 import { comparisonFor, pairLabel } from "@/data/comparisons";
 import { ArrowRight, ArrowUpRight, CodeXml } from "lucide-react";
 import { pageMetadata } from "@/lib/site";
+import { Practice, type PracticeSlug } from "@/features/term-preview/practice";
 import { SortPractice } from "@/features/term-preview/sort-practice";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { categories } from "@/data/categories";
-import { findTerm, terms } from "@/data/terms";
+import { findTerm, terms, type TermSlug } from "@/data/terms";
 import { CopyButton } from "@/features/prompt/copy-button";
 import { RelatedLink, SearchReturnLink } from "@/features/search/search-links";
 import { TermPreview } from "@/features/term-preview/term-preview";
+
+const hints = {
+  modal: "파일 삭제를 누른 뒤 Esc로 취소하거나 삭제하고 복원해 보세요.",
+  drawer: "메뉴를 열고 다른 편지함으로 이동해 보세요.",
+  accordion: "질문을 눌러 답변을 펼치거나 접어 보세요.",
+  tabs: "리뷰를 선택하거나 좌우 방향키로 탭을 바꿔 보세요.",
+  toast: "예시 저장을 누르고 알림이 보이는 동안 메모를 편집해 보세요. 실제로 저장되지는 않아요.",
+  snackbar: "예시 파일을 삭제한 뒤 알림의 실행 취소를 눌러 보세요.",
+  checkbox: "이메일과 문자를 함께 선택해 보세요.",
+  "radio-button": "빠른 배송을 고르면 일반 배송 선택이 풀려요.",
+  select: "국가 목록을 열고 한 곳을 선택해 보세요.",
+} satisfies Record<PracticeSlug, string>;
+
+function hasPractice(slug: TermSlug): slug is PracticeSlug {
+  return Object.hasOwn(hints, slug);
+}
 
 type Props = PageProps<"/terms/[slug]">;
 
@@ -45,7 +62,9 @@ export default async function TermPage({ params }: Props) {
         <p className="type-lead">{term.definition}</p>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,424px)_minmax(0,1fr)]">
-        {term.slug === "bottom-sheet" ? <SortPractice /> : (
+        {term.slug === "bottom-sheet" ? <SortPractice /> : hasPractice(term.slug) ? (
+          <Practice slug={term.slug} hint={hints[term.slug]} />
+        ) : (
           <section aria-label="동작 예시" className="grid min-w-0 gap-4 rounded-xl bg-mist p-4 md:p-6">
             <TermPreview slug={term.slug} category={term.category} />
             <p>{term.example}</p>

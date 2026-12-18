@@ -140,11 +140,15 @@ def check_gallery(page: Page) -> None:
         preview = previews.nth(index)
         preview.scroll_into_view_if_needed()
         expect(preview).to_have_attribute("data-active", "")
+        page.wait_for_function("svg => svg.getAnimations({subtree:true}).length > 0", arg=preview.element_handle(), timeout=3000)
         assert preview.evaluate("""svg => {
             const animations = svg.getAnimations({subtree:true});
             return animations.length > 0 && animations.every(a =>
-                a.playState === 'running' && a.effect.getTiming().iterations === Infinity);
-        }""")
+                a.playState === 'running' && a.effect.getTiming().iterations === Infinity &&
+                Math.round(a.effect.getTiming().duration) === (svg.hasAttribute("data-notice") ? 4220 :
+                    svg.dataset.tempo === "quick" ? 3670 : svg.dataset.tempo === "slow" ? 4070 :
+                    svg.closest("li").querySelector("a").pathname === "/terms/loading-spinner" ? 1000 : 3870));
+        }"""), (index, preview.locator("xpath=../..").locator("a").first.get_attribute("href"))
     expect(previews).to_have_count(31)
     expect(previews.first).not_to_have_attribute("data-active", "")
     expect(previews.first.locator(":scope > *")).to_have_count(0)

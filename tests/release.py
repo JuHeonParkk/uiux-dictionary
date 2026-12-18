@@ -6,7 +6,7 @@ from xml.etree import ElementTree
 
 from playwright.sync_api import expect, sync_playwright
 
-from term_detail import check_clipboard, check_detail
+from term_detail import check_clipboard, check_detail, check_practices
 from term_search import check_gallery, check_search
 
 
@@ -73,7 +73,6 @@ def verify_journey(page):
     for width in (320, 360, 768, 1440):
         page.set_viewport_size({"width": width, "height": 800})
         assert page.evaluate("document.documentElement.scrollWidth") == width, width
-    check_detail(page)
 
 
 if __name__ == "__main__":
@@ -94,6 +93,8 @@ if __name__ == "__main__":
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 verify_journey(page)
+                check_practices(page)
+                check_detail(page)
                 if engine == "chromium":
                     check_clipboard(page)
                     page.set_viewport_size({"width": 1440, "height": 900})
