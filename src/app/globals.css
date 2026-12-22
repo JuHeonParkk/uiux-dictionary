@@ -14,25 +14,25 @@
   --font-sans: UIlingo, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-sans);
 
-  --color-cobalt: #334fe1;
-  --color-midnight: #11234b;
+  --color-cobalt: light-dark(#334fe1, #a9bbff);
+  --color-midnight: light-dark(#11234b, #0c162d);
   --color-mint: #76ebc6;
-  --color-ink: #14213d;
-  --color-slate: #53627e;
-  --color-paper: #fff;
-  --color-mist: #f4f6fc;
-  --color-cloud: #dce2ef;
+  --color-ink: light-dark(#14213d, #edf1ff);
+  --color-slate: light-dark(#53627e, #bac6df);
+  --color-paper: light-dark(#fff, #111b30);
+  --color-mist: light-dark(#f4f6fc, #192640);
+  --color-cloud: light-dark(#dce2ef, #3c4e6e);
 
-  --color-action-hover: #2339b7;
-  --color-selected: #e9eeff;
+  --color-action-hover: light-dark(#2339b7, #cbd6ff);
+  --color-selected: light-dark(#e9eeff, #24375c);
   --color-inverse: #223966;
   --color-focus-inverse: #c7d3ef;
-  --color-input: #8592ab;
-  --color-success: #08634f;
-  --color-notice-surface: #ffebd7;
-  --color-success-surface: #ddfaf0;
-  --color-destructive: #ab2944;
-  --color-error-surface: #ffdfe7;
+  --color-input: light-dark(#8592ab, #8197bc);
+  --color-success: light-dark(#08634f, #86edcc);
+  --color-notice-surface: light-dark(#ffebd7, #472f26);
+  --color-success-surface: light-dark(#ddfaf0, #113d3b);
+  --color-destructive: light-dark(#ab2944, #ffa2b8);
+  --color-error-surface: light-dark(#ffdfe7, #502338);
 
   --spacing-2: 8px;
   --spacing-4: 16px;
@@ -44,6 +44,26 @@
   --container-content: 824px;
   --default-transition-duration: 160ms;
   --default-transition-timing-function: ease-out;
+}
+
+/* 기본 테마는 OS의 명암 설정을 실시간으로 따른다. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+
+@theme {
+  --color-on-midnight: #fff;
+  --color-on-midnight-muted: #dce2ef;
 }
 
 /* Keep the shadcn components on the same palette as the Figma styles. */

@@ -48,7 +48,7 @@ export function BottomSheetExample() {
           <ArrowLeft aria-hidden="true" size={18} />
           바텀 시트
         </span>
-        <span className="type-code grid min-h-8 place-items-center rounded-sm bg-midnight px-2 text-paper" lang="en">
+        <span className="type-code grid min-h-8 place-items-center rounded-sm bg-midnight px-2 text-on-midnight" lang="en">
           Bottom Sheet
         </span>
       </div>

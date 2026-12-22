@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeSwitch } from "./theme-switch";
 import { Menu, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
@@ -29,6 +30,7 @@ export function HeaderNav({ children }: { children: ReactNode }) {
       onBlur={(event) => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}>
+      <ThemeSwitch />
       <button type="button" className="grid size-11 place-items-center rounded-md hover:bg-muted md:hidden"
         aria-label={open ? "메뉴 닫기" : "메뉴 열기"} ref={button} aria-expanded={open} aria-controls={id}
         onClick={() => setOpen(!open)}>

@@ -132,7 +132,7 @@ function Notice({ undo = false }: { undo?: boolean }) {
       <div className="grid min-h-16 items-end">
         <div role="status" aria-atomic="true">
           {sequence > 0 && (
-            <div key={sequence} className={cn(styles.notice, "flex flex-wrap items-center justify-between gap-2 rounded-md bg-midnight p-2 text-paper")}>
+            <div key={sequence} className={cn(styles.notice, "flex flex-wrap items-center justify-between gap-2 rounded-md bg-midnight p-2 text-on-midnight")}>
               <span className="px-2 py-2">{undo ? "삭제했어요." : "저장했어요."}</span>
               {undo && <Button size="sm" variant="secondary" onClick={restore}>실행 취소</Button>}
             </div>

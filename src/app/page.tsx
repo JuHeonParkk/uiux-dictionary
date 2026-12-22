@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
-      <main id="main" tabIndex={-1} className="flex flex-1 items-center bg-midnight py-6 text-paper">
+      <main id="main" tabIndex={-1} className="flex flex-1 items-center bg-midnight py-6 text-on-midnight">
         <div className="page-width @container flex items-center justify-between gap-6">
           <div className="grid min-w-0 flex-1 justify-items-start gap-6">
             <div className="grid gap-2">

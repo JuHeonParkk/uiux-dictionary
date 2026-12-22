@@ -33,7 +33,7 @@ export function DictionaryLoader({ startup = false }: { startup?: boolean }) {
       </div>
       <div className="grid gap-2 text-center">
         <span className="type-wordmark" translate="no">UIlingo</span>
-        <span className="type-small text-cloud">사전을 펼치는 중…</span>
+        <span className="type-small text-on-midnight-muted">사전을 펼치는 중…</span>
       </div>
     </div>
   );
