@@ -167,6 +167,23 @@ def check_search(page: Page) -> None:
     expect(page.get_by_role("radio", name="전체", exact=True)).to_be_checked()
 
 
+def check_position(page: Page) -> None:
+    page.goto("/terms", wait_until="networkidle")
+    page.get_by_role("button", name="나머지").evaluate("el => el.click()")
+    card = page.locator("main a[data-term]").nth(26)
+    card.evaluate("el => el.scrollIntoView({block: 'center'})")
+    before = card.bounding_box()["y"]
+    card.click()
+    expect(page.locator("h1")).to_be_visible()
+    page.wait_for_url("**/terms/*")
+    page.go_back()
+    expect(card).to_be_focused()
+    assert abs(before - card.bounding_box()["y"]) < 5
+    page.get_by_role("button", name="맨 위로").click()
+    expect(page.get_by_role("combobox", name="용어 검색")).to_be_focused()
+    assert page.evaluate("window.scrollY") == 0
+
+
 def check_gallery(page: Page) -> None:
     previews = page.locator("main figure > svg")
     expect(previews.first).to_be_visible()
@@ -257,6 +274,7 @@ if __name__ == "__main__":
             check_search(page)
             check_gallery(page)
             check_suggestions(page)
+            check_position(page)
             assert not errors, errors
             print("Term search checks passed.")
         finally:
