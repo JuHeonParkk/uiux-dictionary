@@ -8,7 +8,7 @@ export default function TermDetailSkeleton() {
         <Skeleton className="h-9 w-64 md:h-12" />
         <Skeleton className="h-7 w-3/4" />
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,424px)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,344px)_minmax(0,1fr)]">
         <Skeleton className="h-80 w-full rounded-xl bg-mist" />
         <div className="grid gap-6">
           <div className="grid gap-2">

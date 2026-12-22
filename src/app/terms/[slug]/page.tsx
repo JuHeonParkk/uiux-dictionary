@@ -62,7 +62,7 @@ export default async function TermPage({ params }: Props) {
         </div>
         <p className="type-lead">{term.definition}</p>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,424px)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,344px)_minmax(0,1fr)]">
         {term.slug === "bottom-sheet" ? <SortPractice /> : hasPractice(term.slug) ? (
           <Practice slug={term.slug} hint={hints[term.slug]} />
         ) : (

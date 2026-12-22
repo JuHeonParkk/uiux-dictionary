@@ -6,7 +6,7 @@ import re
 from playwright.sync_api import Page, expect, sync_playwright
 
 
-SIZES = [(320, 640), (360, 800), (768, 1024), (1024, 768), (1440, 900)]
+SIZES = [(320, 640), (360, 800), (768, 1024), (799, 800), (800, 800), (1024, 768), (1440, 900)]
 
 
 def check_layout(page: Page, path: str) -> None:
@@ -16,14 +16,24 @@ def check_layout(page: Page, path: str) -> None:
         page.set_viewport_size({"width": width, "height": height})
         header = page.locator("header")
         expect(header).to_have_css("height", "64px" if width < 768 else "80px")
-        left = max(16, (width - 1128) / 2)
+        left = max(16, (width - 824) / 2)
         for selector in ['header a[href="/"]', "main h1"]:
             assert page.locator(selector).bounding_box()["x"] == left, (width, selector)
+        right = width - left
+        nav = page.locator("header nav").bounding_box()
+        assert nav["x"] + nav["width"] == right, (path, width)
         if path == "/design-system":
             for selector in ["form", "fieldset", "footer .type-wordmark"]:
                 assert page.locator(selector).bounding_box()["x"] == left, (width, selector)
         else:
-            assert page.get_by_role("img", name="바텀 시트 예시", exact=False).is_visible() == (width >= 1024)
+            form = page.locator("form").bounding_box()
+            demo = page.get_by_role("img", name="바텀 시트 예시", exact=False)
+            assert form["x"] == left
+            assert demo.is_visible() == (width >= 800)
+            if demo.is_visible():
+                box = demo.bounding_box()
+                assert box["x"] + box["width"] == right
+                assert box["x"] - (form["x"] + form["width"]) == 24
         for scale in ("100%", "200%"):
             page.evaluate("value => document.documentElement.style.fontSize = value", scale)
             assert page.evaluate("document.documentElement.scrollWidth") == width, (path, width, scale)
