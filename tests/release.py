@@ -90,6 +90,31 @@ def verify_comparisons(page):
     expect(nav.get_by_role("link", name="토스트와 스낵바")).to_have_attribute("aria-current", "page")
 
 
+def verify_early_input(browser, urls, width):
+    # Simulate text entered into the server-rendered field before React takes over.
+    page = browser.new_page(**urls, viewport={"width": width, "height": 820})
+    try:
+        page.add_init_script("""(() => {
+            const observer = new MutationObserver(() => {
+                const input = document.querySelector('form[action="/terms"] input[name=q]');
+                if (!input) return;
+                observer.disconnect();
+                input.value = "아래에서 올라오는 패널";
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            observer.observe(document, {childList: true, subtree: true});
+        })()""")
+        page.goto("/", wait_until="networkidle")
+        field = page.get_by_role("combobox", name="용어 검색")
+        expect(field).to_have_attribute("aria-keyshortcuts", "/ Control+k Meta+k")
+        expect(field).to_have_value("아래에서 올라오는 패널")
+        expect(page.get_by_role("button", name="검색어 지우기")).to_be_visible()
+        field.press("Enter")
+        expect(page.get_by_role("region", name="검색 결과 1개")).to_be_visible()
+    finally:
+        page.close()
+
+
 def verify_journey(page):
     page.goto("/", wait_until="networkidle")
     field = page.get_by_role("combobox", name="용어 검색")
@@ -132,6 +157,8 @@ if __name__ == "__main__":
                 page = browser.new_page(**urls)
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                for width in [390, 1280]:
+                    verify_early_input(browser, urls, width)
                 verify_journey(page)
                 verify_comparisons(page)
                 check_suggestions(page)
