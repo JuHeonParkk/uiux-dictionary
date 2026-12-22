@@ -1,7 +1,8 @@
 import { PageLink } from "@/components/layout/page-link";
 import { comparisonFor, pairLabel } from "@/data/comparisons";
 import { ArrowRight, ArrowUpRight, CodeXml } from "lucide-react";
-import { pageMetadata } from "@/lib/site";
+import { ShareLink } from "@/components/ui/share-link";
+import { pageMetadata, siteOrigin } from "@/lib/site";
 import { Practice, type PracticeSlug } from "@/features/term-preview/practice";
 import { SortPractice } from "@/features/term-preview/sort-practice";
 import { notFound } from "next/navigation";
@@ -47,9 +48,19 @@ export default async function TermPage({ params }: Props) {
   const term = findTerm((await params).slug);
   if (!term) notFound();
   const topic = comparisonFor(term.slug);
+  const entry = {
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    name: term.nameKo, alternateName: [term.nameEn, ...term.aliases],
+    description: term.definition, termCode: term.slug,
+    url: siteOrigin + "/terms/" + term.slug,
+    inDefinedTermSet: { "@type": "DefinedTermSet", name: "UIlingo", url: siteOrigin + "/terms" },
+  };
   const category = categories.find(({ id }) => id === term.category);
   return (
     <>
+      <script type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(entry).replace(/</g, "\\u003c") }} />
       <Suspense fallback={<Skeleton className="h-11 w-24 motion-safe:animate-pulse" />}>
         <SearchReturnLink />
       </Suspense>
@@ -61,6 +72,7 @@ export default async function TermPage({ params }: Props) {
           </h1>
           <Badge>{category?.name}</Badge>
           <BookmarkButton slug={term.slug} name={term.nameKo} />
+          <ShareLink href={"/terms/" + term.slug} />
         </div>
         <p className="type-body md:type-lead">{term.definition}</p>
       </div>
@@ -95,7 +107,7 @@ export default async function TermPage({ params }: Props) {
         <p className="text-pretty text-slate">{term.comparisons}</p>
         <div className="flex flex-wrap gap-2">
           {topic && (
-            <PageLink href={"/compare?pair=" + topic.pair}
+            <PageLink prefetch={false} href={"/compare?pair=" + topic.pair}
               className="type-label inline-flex min-h-11 items-center gap-2 text-primary hover:underline">
               {pairLabel(topic.cases.map(({ slug }) => findTerm(slug)?.nameKo ?? slug))} 비교
               <ArrowRight size={16} aria-hidden="true" />

@@ -19,9 +19,9 @@ export function Comparison({ topics, items }: { topics: ComparisonView[]; items:
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        <PageLink href="/compare" scroll={false} aria-current={custom ? undefined : "page"}
+        <PageLink href="/compare" prefetch={false} scroll={false} aria-current={custom ? undefined : "page"}
           className={buttonVariants({ variant: custom ? "outline" : "default" })}>추천 비교</PageLink>
-        <PageLink href="/compare?custom=1" scroll={false} aria-current={custom ? "page" : undefined}
+        <PageLink href="/compare?custom=1" prefetch={false} scroll={false} aria-current={custom ? "page" : undefined}
           className={buttonVariants({ variant: custom ? "default" : "outline" })}>직접 비교</PageLink>
         {!custom && <ShareLink href={"/compare?pair=" + current.pair} />}
       </div>
@@ -40,6 +40,7 @@ function RecommendedComparison({ topics, current }: { topics: ComparisonView[]; 
         {topics.map(({ pair, label }) => (
           <PageLink
             key={pair}
+            prefetch={false}
             href={"/compare?pair=" + pair}
             scroll={false}
             aria-current={pair === current.pair ? "page" : undefined}

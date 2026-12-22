@@ -12,11 +12,12 @@ export const description = "일상 표현으로 UI 요소를 찾고, 비슷한 �
 
 export function pageMetadata(path: string, title: string, summary = description): Metadata {
   const fullTitle = path === "/" ? siteTitle : title + " | UIlingo";
+  const detail = path.startsWith("/terms/");
   const image = {
-    url: "/uilingo-og.png",
+    url: detail ? path.replace("/terms/", "/og/") : "/uilingo-og.png",
     width: 1200,
     height: 630,
-    alt: "UIlingo · 매일 보는 UI, 정확한 이름으로. 바텀 시트 예시",
+    alt: detail ? fullTitle : "UIlingo · 매일 보는 UI, 정확한 이름으로. 바텀 시트 예시",
   };
   return {
     title,
