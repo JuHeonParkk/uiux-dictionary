@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Layers, Palette } from "lucide-react";
 import { notFound } from "next/navigation";
+import TermDetailSkeleton from "@/app/terms/[slug]/loading";
+import { DictionaryLoader } from "@/components/brand/dictionary-loader";
+import { ComparisonSkeleton } from "@/features/compare/comparison-skeleton";
+import { TermListSkeleton } from "@/features/search/term-list-skeleton";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Badge } from "@/components/ui/badge";
@@ -53,6 +57,30 @@ export default function DesignSystem() {
         </div>
         <section id="controls" aria-label="컴포넌트" className="scroll-mt-6">
           <ControlExamples prompt={term.prompt} />
+        </section>
+        <section id="loading" className="grid scroll-mt-6 gap-4 border-t pt-6">
+          <h2 className="type-h2">로딩 상태</h2>
+          <button type="button" popoverTarget="book-loader"
+            className="type-label min-h-12 w-fit rounded-md bg-primary px-4 text-paper hover:bg-action-hover">
+            전체 화면 로딩 보기
+          </button>
+          <div id="book-loader" popover="auto" className="fixed inset-0 size-full bg-midnight text-paper">
+            <DictionaryLoader />
+            <button type="button" popoverTarget="book-loader" popoverTargetAction="hide"
+              className="type-label-sm fixed top-4 right-4 z-60 min-h-11 rounded-md border px-4 focus-visible:outline-mint">
+              닫기
+            </button>
+          </div>
+          {[
+            { name: "전체 용어", example: <div className="max-w-[824px]"><TermListSkeleton /></div> },
+            { name: "용어 상세", example: <TermDetailSkeleton /> },
+            { name: "용어 비교", example: <ComparisonSkeleton /> },
+          ].map(({ name, example }) => (
+            <details key={name}>
+              <summary className="type-label min-h-11 cursor-pointer py-2">{name} 스켈레톤</summary>
+              {example}
+            </details>
+          ))}
         </section>
         <section id="styles" className="grid scroll-mt-6 gap-4 border-t pt-6">
           <h2 className="type-h2">브랜드 색상</h2>

@@ -2,7 +2,7 @@ import {
   ChevronRight, Columns3, Layers, Palette, ListFilter, MessageSquare, PanelBottom, PanelLeft, Route, Scan,
 } from "lucide-react";
 import { memo, useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
+import { PageLink } from "@/components/layout/page-link";
 import { Button } from "@/components/ui/button";
 import { badgeVariants } from "@/components/ui/badge";
 import { categories, type CategoryId } from "@/data/categories";
@@ -80,7 +80,7 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
           : undefined;
         return (
           <li key={term.slug} className={cn("grid min-w-0", gallery && "gap-2 md:row-span-3 md:grid-rows-subgrid")}>
-            <Link
+            <PageLink
               href={termsHref(query, category, term.slug)}
               prefetch={false}
               onClick={() => rememberSearch(query)}
@@ -128,7 +128,7 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
                 />
               )}
               {gallery && <p className="type-small text-pretty">{term.definition}</p>}
-            </Link>
+            </PageLink>
           </li>
         );
       })}

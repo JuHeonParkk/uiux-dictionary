@@ -1,3 +1,4 @@
+import { DocumentLoading } from "@/components/layout/document-loading";
 import { description, siteOrigin, siteTitle } from "@/lib/site";
 import type { Metadata } from "next";
 import "./globals.css";
@@ -17,7 +18,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <link rel="preload" href="/fonts/uilingo.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        <DocumentLoading />
+        {children}
+      </body>
     </html>
   );
 }

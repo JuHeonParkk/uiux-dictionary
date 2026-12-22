@@ -66,6 +66,33 @@ def check_controls(page: Page) -> None:
     expect(page.get_by_role("button", name="비활성")).to_be_disabled()
 
 
+def check_loading(page: Page) -> None:
+    section = page.locator("#loading")
+    open_loader = section.get_by_role("button", name="전체 화면 로딩 보기")
+    loader = section.get_by_role("status").filter(has_text="사전을 펼치는 중")
+    open_loader.click()
+    expect(loader).to_be_visible()
+    assert loader.bounding_box() == {"x": 0, "y": 0, **page.viewport_size}
+    assert loader.evaluate("""el => el.getAnimations({subtree: true}).some(animation =>
+        animation.effect.getTiming().iterations === Infinity)""")
+    page.keyboard.press("Escape")
+    expect(loader).to_be_hidden()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 640})
+    open_loader.click()
+    expect(loader).to_be_visible()
+    assert not loader.evaluate("el => el.getAnimations({subtree: true}).some(a => a.playState === 'running')")
+    section.get_by_role("button", name="닫기").click()
+    expect(loader).to_be_hidden()
+    for example in section.locator("details").all():
+        example.locator("summary").click()
+        status = example.get_by_role("status")
+        expect(status).to_be_visible()
+        assert not status.evaluate("el => el.getAnimations({subtree: true}).length")
+        assert page.evaluate("document.documentElement.scrollWidth") == 320
+        example.locator("summary").click()
+
+
 def check_copy(page: Page) -> None:
     # Keep the user's clipboard intact and control when the write settles.
     page.evaluate("""() => {
@@ -113,7 +140,7 @@ if __name__ == "__main__":
             check_layout(page, "/design-system")
             check_controls(page)
             check_copy(page)
-            page.emulate_media(reduced_motion="reduce")
+            check_loading(page)
             expect(page.get_by_role("button", name="초기화")).to_have_css("transition-duration", "0s")
             assert not errors, errors
             print("Design system checks passed.")

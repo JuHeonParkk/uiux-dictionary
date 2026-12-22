@@ -1,5 +1,5 @@
 import { ArrowLeftRight, BookOpen, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import { PageLink } from "@/components/layout/page-link";
 
 type NavigationItem = {
   href: string;
@@ -26,7 +26,7 @@ export function SiteHeader({ section, links = [
         본문으로 건너뛰기
       </a>
       <div className="page-width flex min-h-16 flex-wrap items-center justify-between gap-2 md:min-h-20">
-        <Link
+        <PageLink
           href="/"
           translate="no"
           className="type-wordmark inline-flex min-h-11 items-center gap-2 rounded-md transition-colors hover:text-primary"
@@ -35,11 +35,11 @@ export function SiteHeader({ section, links = [
             <BookOpen aria-hidden="true" size={24} />
           </span>
           UIlingo
-        </Link>
+        </PageLink>
         {links.length > 0 && (
           <nav aria-label="주요 메뉴" className="flex flex-wrap gap-2 min-[360px]:gap-4 md:gap-6">
             {links.map(({ href, label, icon: Icon, current }) => (
-              <Link
+              <PageLink
                 key={href}
                 href={href}
                 aria-current={current ? "page" : undefined}
@@ -47,7 +47,7 @@ export function SiteHeader({ section, links = [
               >
                 <Icon aria-hidden="true" size={18} className="hidden lg:block" />
                 {label}
-              </Link>
+              </PageLink>
             ))}
           </nav>
         )}
