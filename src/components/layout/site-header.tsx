@@ -1,4 +1,5 @@
 import { ArrowLeftRight, Bookmark, BookOpen, type LucideIcon } from "lucide-react";
+import { HeaderNav } from "./header-nav";
 import { PageLink } from "@/components/layout/page-link";
 
 type NavigationItem = {
@@ -38,19 +39,19 @@ export function SiteHeader({ section, links = [
           UIlingo
         </PageLink>
         {links.length > 0 && (
-          <nav aria-label="주요 메뉴" className="flex flex-wrap gap-2 min-[360px]:gap-4 md:gap-6">
+          <HeaderNav>
             {links.map(({ href, label, icon: Icon, current }) => (
               <PageLink
                 key={href}
                 href={href}
                 aria-current={current ? "page" : undefined}
-                className="type-label-sm inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors hover:text-primary aria-[current=page]:text-primary md:type-label"
+                className="type-label-sm inline-flex min-h-11 items-center gap-2 rounded-sm max-md:px-4 max-md:hover:bg-mist transition-colors hover:text-primary aria-[current=page]:text-primary md:type-label"
               >
-                <Icon aria-hidden="true" size={18} className={href === "/bookmarks" ? "sm:hidden lg:block" : "hidden lg:block"} />
-                <span className={href === "/bookmarks" ? "max-sm:sr-only" : undefined}>{label}</span>
+                <Icon aria-hidden="true" size={18} className="md:max-lg:hidden" />
+                {label}
               </PageLink>
             ))}
-          </nav>
+          </HeaderNav>
         )}
       </div>
     </header>

@@ -76,6 +76,8 @@ export function SearchField({
           onFocus={completion?.onFocus}
           autoComplete="off"
           enterKeyHint="search"
+          autoCapitalize="none"
+          autoCorrect="off"
           spellCheck={false}
           placeholder={placeholder}
           className="type-body min-h-12 min-w-0 flex-1 placeholder:text-slate focus-visible:outline-hidden [&::-webkit-search-cancel-button]:appearance-none"

@@ -49,13 +49,13 @@ function RecommendedComparison({ topics, current }: { topics: ComparisonView[]; 
           </PageLink>
         ))}
       </nav>
-      <section aria-live="polite" aria-atomic="true" className="grid gap-2 rounded-xl bg-midnight p-6 text-paper">
+      <section aria-live="polite" aria-atomic="true" className="grid gap-2 rounded-xl bg-midnight p-4 text-paper md:p-6">
         <h2 className="type-h3 md:type-h2">{title}</h2>
         <p className="text-cloud">{description}</p>
       </section>
       <div key={current.pair} className="grid gap-6 md:grid-cols-2">
         {current.cases.map((item, index) => (
-          <section key={item.slug} className="grid min-w-0 gap-2 md:row-span-3 md:grid-rows-subgrid">
+          <section key={item.slug} className="grid min-w-0 gap-2 max-md:border-b max-md:pb-4 md:row-span-3 md:grid-rows-subgrid">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="type-h3 flex flex-wrap items-baseline gap-2">
                 {item.nameKo} <span className="type-term text-slate" lang="en">{item.nameEn}</span>
