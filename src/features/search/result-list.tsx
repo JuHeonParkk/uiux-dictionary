@@ -37,11 +37,13 @@ type ResultListProps = {
   mode: "gallery" | "search" | "related";
 };
 
+const initialCount = 2;
+
 export const ResultList = memo(function ResultList({ items, query, category, mode }: ResultListProps) {
   const listId = useId();
   const gallery = mode === "gallery";
   const compact = mode === "related";
-  const [limit, setLimit] = useState(3);
+  const [limit, setLimit] = useState(initialCount);
   const more = useRef<HTMLLIElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const focusNext = useRef<number | null>(null);
@@ -69,7 +71,7 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
   }
 
   return (
-    <ul ref={list} className={cn("@container/list grid min-w-0", gallery ? "gap-6 md:grid-cols-2 lg:grid-cols-3" : compact ? "divide-y" : "gap-4")}>
+    <ul ref={list} className={cn("@container/list grid min-w-0", gallery ? "gap-6 md:grid-cols-2" : compact ? "divide-y" : "gap-4")}>
       {visible.map((term, index) => {
         const Icon = termIcon(term);
         const key = mode === "search" ? query : "";
@@ -121,7 +123,7 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
                 <TermPreview
                   slug={term.slug}
                   category={term.category}
-                  defer={index >= 3}
+                  defer={index >= initialCount}
                   className={mode === "search" ? "@[42rem]/list:col-start-1 @[42rem]/list:row-start-1" : undefined}
                 />
               )}

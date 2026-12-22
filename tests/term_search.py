@@ -161,11 +161,11 @@ def check_gallery(page: Page) -> None:
     expect(previews.first).to_be_visible()
     assert 0 < previews.count() < 60
     expect(page.locator("figure :is(a,button,input,[tabindex])")).to_have_count(0)
-    for width, columns in [(320, 1), (360, 1), (768, 2), (1024, 3), (1440, 3)]:
+    for width, columns in [(320, 1), (360, 1), (768, 2), (1024, 2), (1440, 2)]:
         page.set_viewport_size({"width": width, "height": 800})
         grid = page.locator("main section ul").first
         assert grid.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length") == columns
-        left = max(16, (width - 1128) / 2)
+        left = max(16, (width - 824) / 2)
         for selector in ("main h1", "form", "fieldset", "#results", "main section li:first-child"):
             assert page.locator(selector).first.bounding_box()["x"] == left, (selector, width)
         coords = page.locator("fieldset label").evaluate_all(
@@ -183,7 +183,8 @@ def check_gallery(page: Page) -> None:
             assert page.evaluate("document.documentElement.scrollWidth") == width, (width, scale)
         page.evaluate("document.documentElement.style.removeProperty('font-size')")
 
-    assert len({previews.nth(i).bounding_box()["y"] for i in range(3)}) == 1
+    assert previews.first.bounding_box()["y"] == previews.nth(1).bounding_box()["y"]
+    assert previews.nth(2).bounding_box()["y"] > previews.first.bounding_box()["y"]
     card = page.get_by_role("link", name="바텀 시트 Bottom Sheet", exact=True)
     expect(card.locator("figure")).to_have_count(1)
     card.locator("h3").hover()
