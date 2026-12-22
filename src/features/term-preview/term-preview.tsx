@@ -4,12 +4,17 @@ import { memo, useEffect, useRef, useState, type ReactElement } from "react";
 import type { CategoryId } from "@/data/categories";
 import type { TermSlug } from "@/data/terms";
 import { cn } from "@/lib/utils";
-import { Example } from "./examples";
+import dynamic from "next/dynamic";
 import { Field, Focus, Loading, Messages, Select, Selection } from "./control-scenes";
 import { Breadcrumb, Card, LayoutScene, MenuScene, Onboarding } from "./layout-scenes";
 import { Disclosure, FindWindow, Message, Panel, Tooltip, WindowScene } from "./panels";
 import { watchPreview } from "./viewport";
 import styles from "./preview.module.css";
+
+// 첫 화면에 없는 예시 묶음은 해당 SVG가 화면 근처에 올 때 한 번만 불러온다.
+const Example = dynamic(() => import("./examples").then((module) => module.Example), {
+  loading: () => <rect x="24" y="16" width="248" height="120" rx="8" fill="var(--color-paper)" />,
+});
 
 const previews = {
   "bottom-sheet": ["아래에서 정렬 패널 열기", () => <Panel />],
