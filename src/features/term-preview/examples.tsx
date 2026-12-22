@@ -1,5 +1,5 @@
 import { Action, Box, Label, Lines, SwitchScene, blue, ink, line, muted, pale, paper, red } from "./parts";
-import styles from "./examples.module.css";
+import { exampleStyles as styles } from "./parts";
 
 type State = { end: boolean };
 

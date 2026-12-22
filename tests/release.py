@@ -15,7 +15,7 @@ def verify_routes(page, origin):
     xml = request.get("/sitemap.xml")
     assert xml.ok, xml.status
     urls = [element.text for element in ElementTree.fromstring(xml.body()).findall(".//{*}loc")]
-    assert len(set(urls)) == len(urls) == 63
+    assert len(set(urls)) == len(urls) == 103
     assert f"Sitemap: {origin}/sitemap.xml" in request.get("/robots.txt").text()
     assert request.get("/design-system").status == 404
     assert request.get("/terms/unknown").status == 404
@@ -26,7 +26,7 @@ def verify_routes(page, origin):
     assert int.from_bytes(image.body()[20:24], "big") == 630
     paths = {urlsplit(url).path for url in urls}
     assert {"/", "/terms", "/compare"} <= paths
-    assert sum(path.startswith("/terms/") for path in paths) == 60
+    assert sum(path.startswith("/terms/") for path in paths) == 100
 
     prompts = set()
     for url in urls:
