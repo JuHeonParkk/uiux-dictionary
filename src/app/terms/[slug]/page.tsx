@@ -62,7 +62,7 @@ export default async function TermPage({ params }: Props) {
           <Badge>{category?.name}</Badge>
           <BookmarkButton slug={term.slug} name={term.nameKo} />
         </div>
-        <p className="type-lead">{term.definition}</p>
+        <p className="type-body md:type-lead">{term.definition}</p>
       </div>
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,344px)_minmax(0,1fr)]">
         {term.slug === "bottom-sheet" ? <SortPractice /> : hasPractice(term.slug) ? (
@@ -78,7 +78,7 @@ export default async function TermPage({ params }: Props) {
             <h2 className="type-h3">언제 쓰나요?</h2>
             <p className="text-pretty text-slate">{term.useCase}</p>
           </section>
-          <section className="grid min-w-0 gap-4 rounded-lg border bg-mist p-4" aria-labelledby="prompt">
+          <section className="grid min-w-0 gap-4 rounded-lg border bg-mist p-4 max-sm:leading-7" aria-labelledby="prompt">
             <h2 id="prompt" className="type-h3 flex items-center gap-2">
               <CodeXml size={22} aria-hidden="true" className="text-primary" />AI 요청문
             </h2>

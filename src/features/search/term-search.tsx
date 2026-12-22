@@ -61,10 +61,11 @@ export function TermSearch({ data, example }: TermSearchProps) {
             </Button>
           )}
         </div>
-        <div className="grid min-w-0 gap-4">
+        <div className="grid min-w-0 gap-2 md:gap-4">
           <DictionarySearch
             candidates={draft.value === query ? matches : searchTerms(draft.value, category).matches}
             label="용어 검색"
+            placeholder="어떤 UI를 찾으세요?"
             inputRef={searchInput}
             value={draft.value}
             onValueChange={(value) => update(value, category)}
