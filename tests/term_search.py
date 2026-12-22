@@ -143,7 +143,7 @@ def check_search(page: Page) -> None:
     assert page.evaluate("window.copied") == page.locator("p.whitespace-pre-wrap:visible").inner_text()
     page.go_back()
     restored()
-    term.click()
+    term.locator("figure").click()
     page.get_by_role("link", name="검색 결과").click()
     restored()
     response = page.goto("/terms/missing-term?q=bottom+sheet&category=overlay", wait_until="networkidle")
@@ -176,6 +176,7 @@ def check_gallery(page: Page) -> None:
         assert coords == page.locator("fieldset label").evaluate_all(
             "nodes => nodes.map(e => [e.offsetLeft, e.offsetTop, e.offsetWidth])")
         page.get_by_role("button", name="초기화").click()
+        page.keyboard.press("Escape")  # Dismiss recent searches before checking the cards.
         expect(page.get_by_role("radio", name="전체", exact=True)).to_be_checked()
         for scale in ["100%", "200%"]:
             page.evaluate("s => document.documentElement.style.fontSize = s", scale)
@@ -183,13 +184,16 @@ def check_gallery(page: Page) -> None:
         page.evaluate("document.documentElement.style.removeProperty('font-size')")
 
     assert len({previews.nth(i).bounding_box()["y"] for i in range(3)}) == 1
-    # Only the link area navigates. Illustrations never act as demo controls.
-    previews.first.click(position={"x": 64, "y": 64})
-    assert urlsplit(page.url).path == "/terms"
-    assert previews.first.evaluate("""svg => {
-        const box = svg.getBoundingClientRect();
-        return svg.contains(document.elementFromPoint(box.x+64, box.y+64));
-    }""")
+    card = page.get_by_role("link", name="바텀 시트 Bottom Sheet", exact=True)
+    expect(card.locator("figure")).to_have_count(1)
+    card.locator("h3").hover()
+    expect(card).to_have_css("text-decoration-line", "none")
+    expect(card.locator("h3")).to_have_css("text-decoration-line", "none")
+    for part in [previews.first, card.locator(":scope > p"), card]:
+        part.click(position={"x": 8, "y": 8})
+        expect(page.get_by_role("heading", level=1)).to_contain_text("바텀 시트")
+        page.go_back()
+        expect(card).to_be_visible()
     for index in range(60):
         preview = previews.nth(index)
         preview.scroll_into_view_if_needed()
@@ -202,7 +206,7 @@ def check_gallery(page: Page) -> None:
                 Math.round(a.effect.getTiming().duration) === (svg.hasAttribute("data-notice") ? 4220 :
                     svg.dataset.tempo === "quick" ? 3670 : svg.dataset.tempo === "slow" ? 4070 :
                     svg.closest("li").querySelector("a").pathname === "/terms/loading-spinner" ? 1000 : 3870));
-        }"""), (index, preview.locator("xpath=../..").locator("a").first.get_attribute("href"))
+        }"""), (index, preview.locator("xpath=ancestor::a").get_attribute("href"))
     expect(previews).to_have_count(60)
     expect(previews.first).not_to_have_attribute("data-active", "")
     expect(previews.first.locator(":scope > *")).to_have_count(0)

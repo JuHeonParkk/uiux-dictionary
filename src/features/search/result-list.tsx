@@ -1,7 +1,7 @@
 import {
   ChevronRight, Columns3, Layers, Palette, ListFilter, MessageSquare, PanelBottom, PanelLeft, Route, Scan,
 } from "lucide-react";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { badgeVariants } from "@/components/ui/badge";
@@ -38,6 +38,7 @@ type ResultListProps = {
 };
 
 export const ResultList = memo(function ResultList({ items, query, category, mode }: ResultListProps) {
+  const listId = useId();
   const gallery = mode === "gallery";
   const compact = mode === "related";
   const [limit, setLimit] = useState(3);
@@ -76,55 +77,56 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
           ? [...term.aliases, ...term.searchPhrases].find((phrase) => matchRange(phrase, key) || matchRange(key, phrase))
           : undefined;
         return (
-          <li
-            key={term.slug}
-            className={cn(
-              "grid min-w-0 gap-2",
-              compact ? "py-4" : "rounded-lg border p-4 transition-colors has-[a:hover]:border-primary has-[:focus-visible]:border-primary",
-              gallery && "content-start md:row-span-3 md:grid-rows-subgrid",
-              mode === "search" && "@[42rem]/list:grid-cols-[296px_minmax(0,1fr)] @[42rem]/list:items-center @[42rem]/list:gap-x-6 @[42rem]/list:px-6",
-            )}
-          >
-            <div className={cn("relative flex min-w-0 items-center gap-4", mode === "search" && "@[42rem]/list:col-start-2")}>
-              {!gallery && (
-                <span className="hidden size-12 shrink-0 place-items-center rounded-lg bg-selected text-primary @[42rem]/list:grid">
-                  <Icon size={24} aria-hidden="true" />
-                </span>
+          <li key={term.slug} className={cn("grid min-w-0", gallery && "gap-2 md:row-span-3 md:grid-rows-subgrid")}>
+            <Link
+              href={termsHref(query, category, term.slug)}
+              prefetch={false}
+              onClick={() => rememberSearch(query)}
+              aria-labelledby={`${listId}-${term.slug}`}
+              className={cn(
+                "group grid min-w-0 gap-2 rounded-lg transition-colors",
+                compact ? "py-4" : "border p-4 hover:border-primary focus-visible:border-primary",
+                gallery && "content-start md:row-span-3 md:grid-rows-subgrid",
+                mode === "search" && "@[42rem]/list:grid-cols-[296px_minmax(0,1fr)] @[42rem]/list:items-center @[42rem]/list:gap-x-6 @[42rem]/list:px-6",
               )}
-              <div className="grid min-w-0 flex-1 gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className={cn("min-w-0 flex-1", gallery && "basis-40")}>
-                    <Link
-                      href={termsHref(query, category, term.slug)}
-                      prefetch={false}
-                      onClick={() => rememberSearch(query)}
+            >
+              <div className={cn("flex min-w-0 items-center gap-4", mode === "search" && "@[42rem]/list:col-start-2")}>
+                {!gallery && (
+                  <span className="hidden size-12 shrink-0 place-items-center rounded-lg bg-selected text-primary @[42rem]/list:grid">
+                    <Icon size={24} aria-hidden="true" />
+                  </span>
+                )}
+                <div className="grid min-w-0 flex-1 gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3
+                      id={`${listId}-${term.slug}`}
                       className={cn(
-                        "inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-2 rounded-sm after:absolute after:inset-0 after:z-10 after:rounded-lg hover:text-primary hover:underline",
-                        gallery && "flex-col items-start",
+                        "flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 group-hover:text-primary group-focus-visible:text-primary",
+                        gallery && "basis-40 flex-col items-start",
                       )}
                     >
                       <span className="type-h3"><Highlight text={term.nameKo} query={key} /></span>
                       <span className="type-term text-slate" lang="en"><Highlight text={term.nameEn} query={key} /></span>
-                    </Link>
-                  </h3>
-                  <span className={badgeVariants({ variant: "secondary" })}>{categories.find(({ id }) => id === term.category)?.name}</span>
-                  <ChevronRight size={18} className="shrink-0 text-slate" aria-hidden="true" />
+                    </h3>
+                    <span className={badgeVariants({ variant: "secondary" })}>{categories.find(({ id }) => id === term.category)?.name}</span>
+                    <ChevronRight size={18} className="shrink-0 text-slate" aria-hidden="true" />
+                  </div>
+                  {!gallery && <p className="text-slate">{term.definition}</p>}
+                  {reason && (
+                    <p className="type-small text-slate">일치한 표현 · <Highlight text={reason} query={matchRange(reason, key) ? key : reason} /></p>
+                  )}
                 </div>
-                {!gallery && <p className="text-slate">{term.definition}</p>}
-                {reason && (
-                  <p className="type-small text-slate">일치한 표현 · <Highlight text={reason} query={matchRange(reason, key) ? key : reason} /></p>
-                )}
               </div>
-            </div>
-            {!compact && (
-              <TermPreview
-                slug={term.slug}
-                category={term.category}
-                defer={index >= 3}
-                className={mode === "search" ? "@[42rem]/list:col-start-1 @[42rem]/list:row-start-1" : undefined}
-              />
-            )}
-            {gallery && <p className="type-small text-pretty">{term.definition}</p>}
+              {!compact && (
+                <TermPreview
+                  slug={term.slug}
+                  category={term.category}
+                  defer={index >= 3}
+                  className={mode === "search" ? "@[42rem]/list:col-start-1 @[42rem]/list:row-start-1" : undefined}
+                />
+              )}
+              {gallery && <p className="type-small text-pretty">{term.definition}</p>}
+            </Link>
           </li>
         );
       })}
