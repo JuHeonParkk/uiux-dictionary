@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BookOpen, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Bookmark, BookOpen, type LucideIcon } from "lucide-react";
 import { PageLink } from "@/components/layout/page-link";
 
 type NavigationItem = {
@@ -10,11 +10,12 @@ type NavigationItem = {
 
 type HeaderProps = {
   links?: readonly NavigationItem[];
-  section?: "terms" | "compare";
+  section?: "terms" | "compare" | "bookmarks";
 };
 
 export function SiteHeader({ section, links = [
   { label: "전체 용어", href: "/terms", icon: BookOpen, current: section === "terms" },
+  { label: "즐겨찾기", href: "/bookmarks", icon: Bookmark, current: section === "bookmarks" },
   { label: "용어 비교", href: "/compare", icon: ArrowLeftRight, current: section === "compare" },
 ] }: HeaderProps) {
   return (
@@ -45,8 +46,8 @@ export function SiteHeader({ section, links = [
                 aria-current={current ? "page" : undefined}
                 className="type-label-sm inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors hover:text-primary aria-[current=page]:text-primary md:type-label"
               >
-                <Icon aria-hidden="true" size={18} className="hidden lg:block" />
-                {label}
+                <Icon aria-hidden="true" size={18} className={href === "/bookmarks" ? "sm:hidden lg:block" : "hidden lg:block"} />
+                <span className={href === "/bookmarks" ? "max-sm:sr-only" : undefined}>{label}</span>
               </PageLink>
             ))}
           </nav>

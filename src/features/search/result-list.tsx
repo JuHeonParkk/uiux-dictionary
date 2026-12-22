@@ -6,6 +6,7 @@ import { PageLink } from "@/components/layout/page-link";
 import { Button } from "@/components/ui/button";
 import { badgeVariants } from "@/components/ui/badge";
 import { categories, type CategoryId } from "@/data/categories";
+import { BookmarkButton } from "@/features/bookmarks/bookmarks";
 import { TermPreview } from "@/features/term-preview/term-preview";
 import { matchRange, termsHref, type SearchTerm } from "@/lib/search";
 import { cn } from "@/lib/utils";
@@ -41,7 +42,7 @@ const ResultCard = memo(function ResultCard({ term, query, category, mode, listI
     ? [...term.aliases, ...term.searchPhrases].find((phrase) => matchRange(phrase, key) || matchRange(key, phrase))
     : undefined;
   return (
-    <li className={cn("grid min-w-0", !compact && "gap-2 only:col-span-full md:row-span-3 md:grid-rows-subgrid")}>
+    <li className={cn("relative grid min-w-0", !compact && "gap-2 only:col-span-full md:row-span-3 md:grid-rows-subgrid")}>
       <PageLink
         data-term={term.slug}
         href={termsHref(query, category, term.slug)}
@@ -59,7 +60,7 @@ const ResultCard = memo(function ResultCard({ term, query, category, mode, listI
           !compact && "content-start md:row-span-3 md:grid-rows-subgrid",
         )}
       >
-        <div className="flex min-w-0 items-center gap-4 self-start">
+        <div className={cn("flex min-w-0 items-center gap-4 self-start", !compact && "pr-10")}>
           {compact && (
             <span className="hidden size-12 shrink-0 place-items-center rounded-lg bg-selected text-primary @[42rem]/list:grid">
               <Icon size={24} aria-hidden="true" />
@@ -78,7 +79,7 @@ const ResultCard = memo(function ResultCard({ term, query, category, mode, listI
                 <span className="type-term text-slate" lang="en"><Highlight text={term.nameEn} query={key} /></span>
               </h3>
               <span className={badgeVariants({ variant: "secondary" })}>{categories.find(({ id }) => id === term.category)?.name}</span>
-              <ChevronRight size={18} className="shrink-0 text-slate" aria-hidden="true" />
+              {compact && <ChevronRight size={18} className="shrink-0 text-slate" aria-hidden="true" />}
             </div>
             {compact && <p className="text-slate">{term.definition}</p>}
           </div>
@@ -95,6 +96,7 @@ const ResultCard = memo(function ResultCard({ term, query, category, mode, listI
           </>
         )}
       </PageLink>
+      {!compact && <BookmarkButton slug={term.slug} name={term.nameKo} compact />}
     </li>
   );
 });

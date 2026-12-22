@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { categories } from "@/data/categories";
 import { findTerm, terms, type TermSlug } from "@/data/terms";
+import { BookmarkButton } from "@/features/bookmarks/bookmarks";
 import { CopyButton } from "@/features/prompt/copy-button";
 import { RelatedLink, SearchReturnLink } from "@/features/search/search-links";
 import { TermPreview } from "@/features/term-preview/term-preview";
@@ -59,6 +60,7 @@ export default async function TermPage({ params }: Props) {
             <span lang="en" className="type-lead text-slate">{term.nameEn}</span>
           </h1>
           <Badge>{category?.name}</Badge>
+          <BookmarkButton slug={term.slug} name={term.nameKo} />
         </div>
         <p className="type-lead">{term.definition}</p>
       </div>
