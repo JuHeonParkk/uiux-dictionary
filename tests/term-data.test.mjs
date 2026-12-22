@@ -19,7 +19,7 @@ function checkText(value, field) {
   assert.ok(value.length > 0 && value.trim() === value, field);
 }
 
-test("분류와 공개 주소 60개가 일치하고 갤러리 첫 줄의 순서를 유지한다", () => {
+test("분류와 공개 주소 60개가 일치하고 갤러리 첫 세 용어의 순서를 유지한다", () => {
   assert.deepEqual(categories.map(({ id }) => id), Object.keys(expected));
   assert.deepEqual(categories.map(({ name }) => name), [
     "레이아웃", "탐색", "입력", "오버레이", "상태와 피드백", "UX와 접근성", "디자인 기초",

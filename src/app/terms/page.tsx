@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { homeExamples, terms } from "@/data/terms";
+import { TermListSkeleton } from "@/features/search/term-list-skeleton";
 import { TermSearch } from "@/features/search/term-search";
 import { pageMetadata } from "@/lib/site";
 import { getSearchData } from "@/lib/search";
@@ -9,9 +10,11 @@ export const metadata = pageMetadata("/terms", "전체 용어", "이름과 일�
 
 export default function TermsPage() {
   return (
-    <Suspense fallback={<p role="status">용어를 불러오는 중…</p>}>
-      <InitialResults />
-    </Suspense>
+    <div className="mx-auto grid w-full max-w-[824px] gap-6">
+      <Suspense fallback={<TermListSkeleton />}>
+        <InitialResults />
+      </Suspense>
+    </div>
   );
 }
 

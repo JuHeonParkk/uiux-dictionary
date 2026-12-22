@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageLink } from "@/components/layout/page-link";
 import { comparisonFor, pairLabel } from "@/data/comparisons";
 import { ArrowRight, ArrowUpRight, CodeXml } from "lucide-react";
 import { pageMetadata } from "@/lib/site";
@@ -6,6 +6,7 @@ import { Practice, type PracticeSlug } from "@/features/term-preview/practice";
 import { SortPractice } from "@/features/term-preview/sort-practice";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { categories } from "@/data/categories";
 import { findTerm, terms, type TermSlug } from "@/data/terms";
@@ -48,7 +49,7 @@ export default async function TermPage({ params }: Props) {
   const category = categories.find(({ id }) => id === term.category);
   return (
     <>
-      <Suspense fallback={<div className="min-h-11" />}>
+      <Suspense fallback={<Skeleton className="h-11 w-24 motion-safe:animate-pulse" />}>
         <SearchReturnLink />
       </Suspense>
       <div className="grid gap-2">
@@ -92,11 +93,11 @@ export default async function TermPage({ params }: Props) {
         <p className="text-pretty text-slate">{term.comparisons}</p>
         <div className="flex flex-wrap gap-2">
           {topic && (
-            <Link href={"/compare?pair=" + topic.pair}
+            <PageLink href={"/compare?pair=" + topic.pair}
               className="type-label inline-flex min-h-11 items-center gap-2 text-primary hover:underline">
               {pairLabel(topic.terms.map((slug) => findTerm(slug)?.nameKo ?? slug))} 비교
               <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            </PageLink>
           )}
           {term.relatedSlugs.map((slug) => {
             const related = findTerm(slug);

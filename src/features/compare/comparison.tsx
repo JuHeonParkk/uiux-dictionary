@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { PageLink } from "@/components/layout/page-link";
 import { useSearchParams } from "next/navigation";
 import { TermPreview } from "@/features/term-preview/term-preview";
 import type { ComparisonView } from "./comparison-view";
@@ -15,7 +15,7 @@ export function Comparison({ topics }: { topics: ComparisonView[] }) {
     <>
       <nav aria-label="비교 주제" className="flex flex-wrap gap-2">
         {topics.map(({ pair, label }) => (
-          <Link
+          <PageLink
             key={pair}
             href={"/compare?pair=" + pair}
             scroll={false}
@@ -23,7 +23,7 @@ export function Comparison({ topics }: { topics: ComparisonView[] }) {
             className="type-label-sm inline-flex min-h-11 items-center rounded-full border px-4 py-2 transition-colors hover:border-primary hover:text-primary aria-current:border-primary aria-current:bg-selected aria-current:text-primary aria-current:underline aria-current:underline-offset-4"
           >
             {label}
-          </Link>
+          </PageLink>
         ))}
       </nav>
       <section aria-live="polite" aria-atomic="true" className="grid gap-2 rounded-xl bg-midnight p-6 text-paper">
@@ -41,10 +41,10 @@ export function Comparison({ topics }: { topics: ComparisonView[] }) {
             </div>
             <h3 className="type-label">{item.question}</h3>
             <p>{item.scene}</p>
-            <Link href={"/terms/" + item.slug}
+            <PageLink href={"/terms/" + item.slug}
               className="type-label-sm inline-flex min-h-11 w-fit items-center gap-2 text-primary hover:underline">
               {item.nameKo} 상세 보기 <ArrowRight aria-hidden="true" size={16} />
-            </Link>
+            </PageLink>
           </section>
         ))}
       </div>

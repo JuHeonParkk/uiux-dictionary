@@ -1,6 +1,6 @@
 import type { TermContent } from "./term-types";
 
-// 검색어가 없을 때는 이 순서를 유지합니다. 첫 세 항목에서 요소가 펼쳐지는 위치와 방향을 비교합니다.
+// 검색어가 없을 때는 이 순서를 유지합니다. 첫 두 항목에서 패널이 펼쳐지는 위치와 방향을 비교합니다.
 const entries = [
   {
     slug: "bottom-sheet",

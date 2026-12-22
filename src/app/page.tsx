@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageLink } from "@/components/layout/page-link";
 import { pageMetadata, siteTitle } from "@/lib/site";
 import { BottomSheetExample } from "@/components/brand/bottom-sheet-example";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -24,14 +24,14 @@ export default function Home() {
             </div>
             <HomeSearch data={getSearchData(terms)} examples={homeExamples.map(({ phrase }) => phrase)} />
           </div>
-          <Link
+          <PageLink
             href="/terms/bottom-sheet"
             prefetch={false}
             aria-label="바텀 시트 상세 보기"
             className="hidden shrink-0 rounded-xl transition-transform motion-safe:hover:-translate-y-2 focus-visible:outline-focus-inverse @[62rem]:block"
           >
             <BottomSheetExample />
-          </Link>
+          </PageLink>
         </div>
       </main>
     </>
