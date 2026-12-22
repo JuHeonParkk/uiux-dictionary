@@ -27,10 +27,9 @@ export function TermListSkeleton() {
                 </div>
                 <Skeleton className="h-7 w-20 rounded-full" />
               </div>
-              <Skeleton className="aspect-[296/152] w-full max-w-[296px] justify-self-center rounded-lg bg-mist" />
-              <Skeleton className="h-5 w-1/2 justify-self-center" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="aspect-[296/152] w-full max-w-[296px] justify-self-center rounded-lg bg-mist" />
             </div>
           ))}
         </div>

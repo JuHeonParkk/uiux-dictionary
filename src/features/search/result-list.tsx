@@ -41,7 +41,6 @@ const initialCount = 2;
 
 export const ResultList = memo(function ResultList({ items, query, category, mode }: ResultListProps) {
   const listId = useId();
-  const gallery = mode === "gallery";
   const compact = mode === "related";
   const [limit, setLimit] = useState(initialCount);
   const more = useRef<HTMLLIElement>(null);
@@ -71,7 +70,7 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
   }
 
   return (
-    <ul ref={list} className={cn("@container/list grid min-w-0", gallery ? "gap-6 md:grid-cols-2" : compact ? "divide-y" : "gap-4")}>
+    <ul ref={list} className={cn("@container/list grid min-w-0", compact ? "divide-y" : "gap-6 md:grid-cols-2")}>
       {visible.map((term, index) => {
         const Icon = termIcon(term);
         const key = mode === "search" ? query : "";
@@ -79,7 +78,7 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
           ? [...term.aliases, ...term.searchPhrases].find((phrase) => matchRange(phrase, key) || matchRange(key, phrase))
           : undefined;
         return (
-          <li key={term.slug} className={cn("grid min-w-0", gallery && "gap-2 md:row-span-3 md:grid-rows-subgrid")}>
+          <li key={term.slug} className={cn("grid min-w-0", !compact && "gap-2 only:col-span-full md:row-span-3 md:grid-rows-subgrid")}>
             <PageLink
               href={termsHref(query, category, term.slug)}
               prefetch={false}
@@ -88,12 +87,11 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
               className={cn(
                 "group grid min-w-0 gap-2 rounded-lg transition-colors",
                 compact ? "py-4" : "border p-4 hover:border-primary focus-visible:border-primary",
-                gallery && "content-start md:row-span-3 md:grid-rows-subgrid",
-                mode === "search" && "@[42rem]/list:grid-cols-[296px_minmax(0,1fr)] @[42rem]/list:items-center @[42rem]/list:gap-x-6 @[42rem]/list:px-6",
+                !compact && "content-start md:row-span-3 md:grid-rows-subgrid",
               )}
             >
-              <div className={cn("flex min-w-0 items-center gap-4", mode === "search" && "@[42rem]/list:col-start-2")}>
-                {!gallery && (
+              <div className="flex min-w-0 items-center gap-4 self-start">
+                {compact && (
                   <span className="hidden size-12 shrink-0 place-items-center rounded-lg bg-selected text-primary @[42rem]/list:grid">
                     <Icon size={24} aria-hidden="true" />
                   </span>
@@ -104,7 +102,7 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
                       id={`${listId}-${term.slug}`}
                       className={cn(
                         "flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 group-hover:text-primary group-focus-visible:text-primary",
-                        gallery && "basis-40 flex-col items-start",
+                        !compact && "basis-40 flex-col items-start",
                       )}
                     >
                       <span className="type-h3"><Highlight text={term.nameKo} query={key} /></span>
@@ -113,21 +111,20 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
                     <span className={badgeVariants({ variant: "secondary" })}>{categories.find(({ id }) => id === term.category)?.name}</span>
                     <ChevronRight size={18} className="shrink-0 text-slate" aria-hidden="true" />
                   </div>
-                  {!gallery && <p className="text-slate">{term.definition}</p>}
-                  {reason && (
-                    <p className="type-small text-slate">일치한 표현 · <Highlight text={reason} query={matchRange(reason, key) ? key : reason} /></p>
-                  )}
+                  {compact && <p className="text-slate">{term.definition}</p>}
                 </div>
               </div>
               {!compact && (
-                <TermPreview
-                  slug={term.slug}
-                  category={term.category}
-                  defer={index >= initialCount}
-                  className={mode === "search" ? "@[42rem]/list:col-start-1 @[42rem]/list:row-start-1" : undefined}
-                />
+                <>
+                  <p className="type-small grid content-start gap-2 text-pretty">
+                    {term.definition}
+                    {reason && (
+                      <span className="text-slate">일치한 표현 · <Highlight text={reason} query={matchRange(reason, key) ? key : reason} /></span>
+                    )}
+                  </p>
+                  <TermPreview slug={term.slug} category={term.category} defer={index >= initialCount} showCaption={false} />
+                </>
               )}
-              {gallery && <p className="type-small text-pretty">{term.definition}</p>}
             </PageLink>
           </li>
         );

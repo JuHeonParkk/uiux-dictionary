@@ -6,6 +6,16 @@ from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import Page, expect, sync_playwright
 
 
+def check_card_order(card) -> None:
+    assert card.evaluate("""el => {
+        const title = el.querySelector("h3").getBoundingClientRect();
+        const text = el.querySelector(":scope > p").getBoundingClientRect();
+        const preview = el.querySelector("figure svg").getBoundingClientRect();
+        return title.bottom <= text.top && text.bottom <= preview.top &&
+            Math.abs(el.getBoundingClientRect().bottom - preview.bottom - 17) < 1;
+    }""")
+
+
 def check_suggestions(page: Page) -> None:
     page.goto("/", wait_until="networkidle")
     field = page.get_by_role("combobox", name="용어 검색")
@@ -135,6 +145,7 @@ def check_search(page: Page) -> None:
       value: {writeText: async text => { window.copied = text; }}
     })""")
     term = results.get_by_role("link", name="바텀 시트 Bottom Sheet")
+    check_card_order(term)
     term.focus()
     term.press("Enter")
     expect(page).to_have_title("바텀 시트 (Bottom Sheet) | UIlingo")
@@ -165,6 +176,7 @@ def check_gallery(page: Page) -> None:
         page.set_viewport_size({"width": width, "height": 800})
         grid = page.locator("main section ul").first
         assert grid.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length") == columns
+        check_card_order(grid.get_by_role("link").first)
         left = max(16, (width - 824) / 2)
         for selector in ("main h1", "form", "fieldset", "#results", "main section li:first-child"):
             assert page.locator(selector).first.bounding_box()["x"] == left, (selector, width)
