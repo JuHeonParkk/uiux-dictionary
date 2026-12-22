@@ -1,0 +1,20 @@
+@media (prefers-reduced-motion: no-preference) {
+  svg[data-active] .dot {
+    animation: bounce 3.87s ease-out infinite;
+  }
+
+  svg[data-active] .spinner {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spin 3.87s linear infinite;
+  }
+}
+
+@keyframes bounce {
+  0%, 30%, 100% { transform: translateY(0); }
+  15% { transform: translateY(-16px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(1080deg); }
+}

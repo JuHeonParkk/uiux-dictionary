@@ -8,11 +8,11 @@ const search = createTermSearch(data);
 const slugs = (entries) => entries.map((term) => term.slug);
 
 test("전체와 분류별 갤러리는 발행 순서를 유지한다", () => {
-  assert.equal(search().matches.length, 60);
+  assert.equal(search().matches.length, 100);
   assert.deepEqual(slugs(search().matches).slice(0, 3), ["bottom-sheet", "drawer", "accordion"]);
   assert.deepEqual(search("   ", "invalid").matches, data.items);
   const filtered = search("", "overlay");
-  assert.equal(filtered.matches.length, 8);
+  assert.equal(filtered.matches.length, 9);
   assert.deepEqual(filtered.matches, data.items.filter((term) => term.category === "overlay"));
   assert.deepEqual(filtered.suggestions, []);
 });
@@ -69,7 +69,7 @@ test("단일 일치와 추천을 구분하고 추천에도 분류와 중복 제�
 });
 
 test("초성은 한글 이름과 별칭에 적용하고 검색 위치는 원문 기준이다", () => {
-  assert.equal(search("ㅂㅌ").matches[0].slug, "bottom-sheet");
+  assert.deepEqual(slugs(search("ㅂㅌ").matches).slice(0, 2), ["button", "bottom-sheet"]);
   assert.equal(search("ㅂㅌ ㅅㅌ").matches[0].slug, "bottom-sheet");
   assert.equal(search("ㅎㄷㅅㅌ").matches[0].slug, "bottom-sheet");
   assert.equal(search("ㅌㅅㅌ", "feedback").matches[0].slug, "toast");

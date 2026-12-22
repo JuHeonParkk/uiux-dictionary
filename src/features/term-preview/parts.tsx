@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./preview.module.css";
+export { default as exampleStyles } from "./examples.module.css";
+export { default as additionalStyles } from "./additional-examples.module.css";
 
 export const blue = "var(--color-cobalt)";
 export const pale = "var(--color-selected)";
