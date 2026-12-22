@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { ComparisonSkeleton } from "@/features/compare/comparison-skeleton";
 import { Comparison } from "@/features/compare/comparison";
 import { pageMetadata } from "@/lib/site";
+import { terms } from "@/data/terms";
 import { comparisonViews } from "@/features/compare/comparison-view";
 
 export const metadata = pageMetadata(
@@ -17,7 +18,8 @@ export default function ComparePage() {
       <main id="main" tabIndex={-1} className="page-width flex flex-1 flex-col gap-6 py-6">
         <h1 className="type-h2 md:type-h1">용어 비교</h1>
         <Suspense fallback={<ComparisonSkeleton />}>
-          <Comparison topics={comparisonViews()} />
+          <Comparison topics={comparisonViews()} items={terms.map(({ slug, nameKo, nameEn, definition, useCase }) =>
+            ({ slug, nameKo, nameEn, definition, useCase }))} />
         </Suspense>
       </main>
       <SiteFooter />

@@ -4,13 +4,36 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PageLink } from "@/components/layout/page-link";
 import { useSearchParams } from "next/navigation";
 import { TermPreview } from "@/features/term-preview/term-preview";
+import { buttonVariants } from "@/components/ui/button";
+import { ShareLink } from "@/components/ui/share-link";
+import { CustomComparison, type CompareTerm } from "./custom-comparison";
 import type { ComparisonView } from "./comparison-view";
 
-export function Comparison({ topics }: { topics: ComparisonView[] }) {
+export function Comparison({ topics, items }: { topics: ComparisonView[]; items: CompareTerm[] }) {
   const params = useSearchParams();
+  const custom = params.has("left") || params.has("right") || params.has("custom");
+  const left = params.get("left") ?? "";
+  const right = params.get("right") ?? "";
   const current = topics.find((topic) => topic.pair === params.get("pair")) ?? topics[0];
-  const [title, description] = current.summary.split("\n");
 
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <PageLink href="/compare" scroll={false} aria-current={custom ? undefined : "page"}
+          className={buttonVariants({ variant: custom ? "outline" : "default" })}>추천 비교</PageLink>
+        <PageLink href="/compare?custom=1" scroll={false} aria-current={custom ? "page" : undefined}
+          className={buttonVariants({ variant: custom ? "default" : "outline" })}>직접 비교</PageLink>
+        {!custom && <ShareLink href={"/compare?pair=" + current.pair} />}
+      </div>
+      {custom ? (
+        <CustomComparison key={JSON.stringify([left, right])} items={items} left={left} right={right} />
+      ) : <RecommendedComparison topics={topics} current={current} />}
+    </>
+  );
+}
+
+function RecommendedComparison({ topics, current }: { topics: ComparisonView[]; current: ComparisonView }) {
+  const [title, description] = current.summary.split("\n");
   return (
     <>
       <nav aria-label="비교 주제" className="grid grid-cols-2 gap-2 md:grid-cols-4">
