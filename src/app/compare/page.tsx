@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/site";
 import { comparisonViews } from "@/features/compare/comparison-view";
 
 export const metadata = pageMetadata(
-  "/compare", "용어 비교", "모달과 다이얼로그, 바텀 시트와 드로어의 차이를 실제 동작과 예시로 비교하세요.",
+  "/compare", "용어 비교", "모달과 다이얼로그, 토스트와 스낵바처럼 헷갈리는 UI/UX 용어를 동작 예시와 AI 요청문으로 비교하세요.",
 );
 
 export default function ComparePage() {

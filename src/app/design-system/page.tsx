@@ -72,7 +72,7 @@ export default function DesignSystem() {
             </button>
           </div>
           {[
-            { name: "전체 용어", example: <div className="max-w-[824px]"><TermListSkeleton /></div> },
+            { name: "전체 용어", example: <TermListSkeleton /> },
             { name: "용어 상세", example: <TermDetailSkeleton /> },
             { name: "용어 비교", example: <ComparisonSkeleton /> },
           ].map(({ name, example }) => (

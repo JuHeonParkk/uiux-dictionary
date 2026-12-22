@@ -14,7 +14,7 @@ export default function Home() {
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex flex-1 items-center bg-midnight py-6 text-paper">
         <div className="page-width @container flex items-center justify-between gap-6">
-          <div className="grid w-full min-w-0 justify-items-start @[62rem]:max-w-[616px] gap-6">
+          <div className="grid min-w-0 flex-1 justify-items-start gap-6">
             <div className="grid gap-2">
               <p className="type-label-sm text-mint">개발자를 위한 UI/UX 사전</p>
               <h1 className="type-h1 grid gap-2 text-balance md:type-display">
@@ -28,7 +28,7 @@ export default function Home() {
             href="/terms/bottom-sheet"
             prefetch={false}
             aria-label="바텀 시트 상세 보기"
-            className="hidden shrink-0 rounded-xl transition-transform motion-safe:hover:-translate-y-2 focus-visible:outline-focus-inverse @[62rem]:block"
+            className="hidden shrink-0 rounded-xl transition-transform motion-safe:hover:-translate-y-2 focus-visible:outline-focus-inverse @[48rem]:block"
           >
             <BottomSheetExample />
           </PageLink>

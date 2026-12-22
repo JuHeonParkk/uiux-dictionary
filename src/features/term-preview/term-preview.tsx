@@ -74,10 +74,10 @@ const previews = {
   "design-tokens": ["한 토큰으로 버튼과 링크 색 변경", () => <Example name="design-tokens" />],
 } satisfies Record<TermSlug, [string, () => ReactElement]>;
 
-export const TermPreview = memo(function TermPreview({ slug, category, className, comparison = false, defer = false }: {
+export const TermPreview = memo(function TermPreview({ slug, category, comparison = false, showCaption = !comparison, defer = false }: {
   slug: TermSlug;
   category?: CategoryId;
-  className?: string;
+  showCaption?: boolean;
   comparison?: boolean;
   defer?: boolean;
 }) {
@@ -91,7 +91,7 @@ export const TermPreview = memo(function TermPreview({ slug, category, className
   }, [slug]);
 
   return (
-    <figure className={cn("grid min-w-0 justify-items-center gap-2", className)}>
+    <figure className="grid min-w-0 justify-items-center gap-2">
       <svg
         ref={stage}
         className={cn(styles.stage, "max-w-[296px]")}
@@ -106,7 +106,7 @@ export const TermPreview = memo(function TermPreview({ slug, category, className
       >
         {nearby && (comparison && slug === "dialog" ? <FindWindow /> : <Scene />)}
       </svg>
-      <figcaption className={comparison ? "sr-only" : "type-small text-balance text-center text-slate"}>
+      <figcaption className={showCaption ? "type-small text-balance text-center text-slate" : "sr-only"}>
         {comparison && slug === "dialog" ? "본문 위에 문서 찾기 창 열기" : caption}
       </figcaption>
     </figure>

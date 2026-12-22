@@ -43,7 +43,7 @@ export function SiteHeader({ section, links = [
                 key={href}
                 href={href}
                 aria-current={current ? "page" : undefined}
-                className="type-label-sm inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors hover:text-primary aria-current:text-primary md:type-label"
+                className="type-label-sm inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors hover:text-primary aria-[current=page]:text-primary md:type-label"
               >
                 <Icon aria-hidden="true" size={18} className="hidden lg:block" />
                 {label}

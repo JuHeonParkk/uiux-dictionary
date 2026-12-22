@@ -10,11 +10,9 @@ export const metadata = pageMetadata("/terms", "전체 용어", "이름과 일�
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto grid w-full max-w-[824px] gap-6">
-      <Suspense fallback={<TermListSkeleton />}>
-        <InitialResults />
-      </Suspense>
-    </div>
+    <Suspense fallback={<TermListSkeleton />}>
+      <InitialResults />
+    </Suspense>
   );
 }
 

@@ -6,10 +6,10 @@ export function BottomSheetExample() {
     <div
       role="img"
       aria-label="바텀 시트 예시. 상품 목록 아래에서 정렬 기준을 선택하는 패널이 올라옵니다."
-      className="relative hidden h-88 w-[27rem] shrink-0 @[62rem]:block"
+      className="relative h-88 w-80"
     >
-      <div className="absolute top-10 left-14 h-76 w-74 rounded-xl bg-primary" />
-      <div className="absolute top-4 left-8 w-74 overflow-clip rounded-xl bg-background text-foreground">
+      <div className="absolute top-10 left-6 h-76 w-64 rounded-xl bg-primary" />
+      <div className="absolute top-4 left-0 w-64 overflow-clip rounded-xl bg-background text-foreground">
         <div className="relative grid gap-2 bg-cloud p-4 text-slate after:absolute after:inset-0 after:bg-midnight/32">
           <div className="flex min-h-6 items-center justify-between">
             <span className="type-label-sm">상품 목록</span>
@@ -43,7 +43,7 @@ export function BottomSheetExample() {
           </span>
         </div>
       </div>
-      <div className="absolute top-[5.75rem] left-[17.75rem] grid w-max gap-2">
+      <div className="absolute top-[5.75rem] right-0 grid w-max gap-2">
         <span className="type-label flex min-h-12 items-center gap-2 rounded-lg bg-mint px-4 text-ink">
           <ArrowLeft aria-hidden="true" size={18} />
           바텀 시트
