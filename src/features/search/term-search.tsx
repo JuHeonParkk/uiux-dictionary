@@ -25,6 +25,8 @@ export function TermSearch({ data, example }: TermSearchProps) {
   const { query, category } = useSearchConditions();
   const searchTerms = useMemo(() => createTermSearch(data), [data]);
   const { matches, suggestions } = useMemo(() => searchTerms(query, category), [searchTerms, query, category]);
+  const outside = useMemo(() => category && query.trim() && !matches.length
+    ? searchTerms(query).matches.length : 0, [category, searchTerms, matches.length, query]);
   const searchInput = useRef<HTMLInputElement>(null);
   const active = Boolean(query.trim() || category);
 
@@ -91,7 +93,11 @@ export function TermSearch({ data, example }: TermSearchProps) {
               <p className="text-slate">더 짧게 입력하거나 위치, 모양, 동작을 바꿔서 설명해 보세요.</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => restart(example)}>“{example}” 검색</Button>
+              {outside ? (
+                <Button onClick={() => update(query, "")}>모든 분류에서 {outside}개 보기</Button>
+              ) : (
+                <Button onClick={() => restart(example)}>“{example}” 검색</Button>
+              )}
               <Button variant="link" onClick={() => restart()}>
                 전체 용어 둘러보기 <ArrowRight aria-hidden="true" size={18} />
               </Button>

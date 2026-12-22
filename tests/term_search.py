@@ -93,7 +93,7 @@ def check_search(page: Page) -> None:
     field.press("Escape")
     page.locator("fieldset").get_by_text("입력", exact=True).click()
     expect(count).to_have_text("검색 결과 0개")
-    page.get_by_text("전체", exact=True).click()
+    page.get_by_role("button", name="모든 분류에서 1개 보기").click()
     expect(field).to_have_value("바텀 시트")
     expect(count).to_have_text("검색 결과 1개")
     page.locator("fieldset").get_by_text("오버레이", exact=True).click()

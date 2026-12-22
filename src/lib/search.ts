@@ -17,7 +17,7 @@ export function getSearchData(terms: readonly Term[]) {
 export type SearchData = ReturnType<typeof getSearchData>;
 
 function normalize(text: string) {
-  return text.toLowerCase().replace(/[\s-]+/g, "");
+  return text.normalize("NFC").toLowerCase().replace(/[\s_‐‑–—-]+/g, "");
 }
 
 const initials = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -45,7 +45,7 @@ export function matchRange(text: string, query: string) {
   const source = initialQuery.test(key) ? consonants(normalize(text)) : normalize(text);
   const start = source.indexOf(key);
   if (start < 0) return;
-  const positions = Array.from(text.matchAll(/[^\s-]/g), (match) => match.index);
+  const positions = Array.from(text.matchAll(/[^\s_‐‑–—-]/g), (match) => match.index);
   return { start: positions[start], end: positions[start + key.length - 1] + 1 };
 }
 
@@ -80,10 +80,13 @@ export function createTermSearch({ items, related }: SearchData) {
   const bySlug = new Map(items.map((term) => [term.slug, term]));
   const categories = new Set<string>(items.map((term) => term.category));
   const collator = new Intl.Collator("ko");
+  // 입력 중인 값과 URL 반영 후의 값이 같으면 직전 한 건만 재사용한다.
+  let previous: { key: string; filter: string; result: { matches: SearchTerm[]; suggestions: SearchTerm[] } } | undefined;
 
   return function searchTerms(query = "", category = "") {
     const key = normalize(query);
     const filter = categories.has(category) ? category : "";
+    if (previous?.key === key && previous.filter === filter) return previous.result;
     const accepts = (term: SearchTerm) => !filter || term.category === filter;
     const matches = key
       ? indexed.flatMap((entry) => {
@@ -105,12 +108,18 @@ export function createTermSearch({ items, related }: SearchData) {
       }
     }
     if (!matches.length && key.length >= 2 && !initialQuery.test(key)) {
-      for (const { term, names, aliases } of indexed) {
-        if (accepts(term) && [...names, ...aliases].some((value) => near(key, value))) suggestions.push(term);
+      for (const { term, names, aliases, phrases } of indexed) {
+        if (!accepts(term)) continue;
+        const similar = (value: string) => near(key, value);
+        if (names.some(similar) || aliases.some(similar) || (key.length >= 5 && phrases.some(similar))) {
+          suggestions.push(term);
+        }
         if (suggestions.length === 3) break;
       }
     }
-    return { matches, suggestions };
+    const result = { matches, suggestions };
+    previous = { key, filter, result };
+    return result;
   };
 }
 

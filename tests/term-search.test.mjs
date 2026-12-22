@@ -101,3 +101,13 @@ test("검색과 상세 이동에 같은 주소 규칙을 적용하고 빈 조건
   assert.equal(termsHref("bottom sheet", "overlay"), "/terms?q=bottom+sheet&category=overlay");
   assert.equal(termsHref("A&B + #", "", "toast"), "/terms/toast?q=A%26B+%2B+%23");
 });
+
+test("공백과 구분자, 한글 정규화 차이는 같은 검색으로 처리한다", () => {
+  assert.equal(search("bottom_sheet"), search("Bottom–Sheet"));
+  assert.deepEqual(matchRange("Bottom Sheet", "m_sh"), { start: 5, end: 9 });
+  assert.equal(search("바텀 시트".normalize("NFD")).matches[0]?.slug, "bottom-sheet");
+  assert.equal(search("아래에서 올라오는 창 만들어 줘").matches[0]?.slug, "bottom-sheet");
+  assert.equal(search("옆으로 열리는 메뉴").matches[0]?.slug, "drawer");
+  assert.equal(search("아래에서 올라오눈 패널").suggestions[0]?.slug, "bottom-sheet");
+  assert.equal(search("아래에서 올라오눈 패널", "input").suggestions.length, 0);
+});
