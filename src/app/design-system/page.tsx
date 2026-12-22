@@ -64,7 +64,7 @@ export default function DesignSystem() {
             className="type-label min-h-12 w-fit rounded-md bg-primary px-4 text-paper hover:bg-action-hover">
             전체 화면 로딩 보기
           </button>
-          <div id="book-loader" popover="auto" className="fixed inset-0 size-full bg-midnight text-paper">
+          <div id="book-loader" popover="auto" className="fixed inset-0 size-full bg-midnight text-on-midnight">
             <DictionaryLoader />
             <button type="button" popoverTarget="book-loader" popoverTargetAction="hide"
               className="type-label-sm fixed top-4 right-4 z-60 min-h-11 rounded-md border px-4 focus-visible:outline-mint">

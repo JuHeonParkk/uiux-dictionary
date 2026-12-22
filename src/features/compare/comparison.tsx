@@ -49,9 +49,9 @@ function RecommendedComparison({ topics, current }: { topics: ComparisonView[]; 
           </PageLink>
         ))}
       </nav>
-      <section aria-live="polite" aria-atomic="true" className="grid gap-2 rounded-xl bg-midnight p-4 text-paper md:p-6">
+      <section aria-live="polite" aria-atomic="true" className="grid gap-2 rounded-xl bg-midnight p-4 text-on-midnight md:p-6">
         <h2 className="type-h3 md:type-h2">{title}</h2>
-        <p className="text-cloud">{description}</p>
+        <p className="text-on-midnight-muted">{description}</p>
       </section>
       <div key={current.pair} className="grid gap-6 md:grid-cols-2">
         {current.cases.map((item, index) => (

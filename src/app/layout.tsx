@@ -14,8 +14,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: `try{const theme=localStorage.getItem("uilingo:theme");if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme}catch{}` }} />
         <link rel="preload" href="/fonts/uilingo.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="flex min-h-dvh flex-col">
