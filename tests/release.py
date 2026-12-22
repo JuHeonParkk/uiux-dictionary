@@ -1,13 +1,15 @@
 """Check the running UIlingo release on localhost with Chromium, Firefox and WebKit."""
 
 import argparse
+import json
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
 
 from playwright.sync_api import expect, sync_playwright
 
 from term_detail import check_clipboard, check_detail, check_practices
-from term_search import check_gallery, check_search, check_suggestions
+from personal_features import check_personal_features
+from term_search import check_gallery, check_search, check_suggestions, check_position
 
 
 def verify_routes(page, origin):
@@ -35,7 +37,9 @@ def verify_routes(page, origin):
         response = page.goto(path, wait_until="load")
         assert response.status == 200, (path, response.status)
         expect(page.locator("link[rel=canonical]")).to_have_attribute("href", url.rstrip("/"))
-        expect(page.locator("meta[property='og:image']")).to_have_attribute("content", origin + "/uilingo-og.png")
+        image_url = path.replace("/terms/", "/og/") if path.startswith("/terms/") else "/uilingo-og.png"
+        expect(page.locator("meta[property='og:image']")).to_have_attribute("content", origin + image_url)
+        expect(page.locator("meta[name='twitter:image']")).to_have_attribute("content", origin + image_url)
         if not path.startswith("/terms/"):
             continue
         expect(page.get_by_role("heading", level=1)).to_be_visible()
@@ -43,6 +47,12 @@ def verify_routes(page, origin):
         ko = heading.evaluate("el => el.firstChild.textContent.trim()")
         en = heading.locator("span[lang=en]").inner_text()
         expect(page).to_have_title(f"{ko} ({en}) | UIlingo")
+        entry = json.loads(page.locator("script[type='application/ld+json']").text_content())
+        assert entry["@type"] == "DefinedTerm" and entry["name"] == ko and entry["url"] == url
+        assert entry["inDefinedTermSet"]["url"] == origin + "/terms" and en in entry["alternateName"]
+        card = request.get(image_url)
+        assert card.ok and card.headers["content-type"].startswith("image/png"), path
+        assert int.from_bytes(card.body()[16:20], "big") == 1200 and int.from_bytes(card.body()[20:24], "big") == 630
         prompt = page.locator("p.whitespace-pre-wrap").inner_text()
         assert "[" in prompt and prompt.count("[") == prompt.count("]") and prompt not in prompts, path
         prompts.add(prompt)
@@ -169,6 +179,8 @@ if __name__ == "__main__":
                     page.set_viewport_size({"width": 1440, "height": 900})
                     check_search(page)
                     check_gallery(page)
+                    check_position(page)
+                    check_personal_features(page)
                     verify_routes(page, args.origin.rstrip("/"))
                 assert not errors, errors
                 print(engine, "release checks passed", flush=True)

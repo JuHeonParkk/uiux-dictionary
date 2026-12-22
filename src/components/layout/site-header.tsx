@@ -44,6 +44,7 @@ export function SiteHeader({ section, links = [
               <PageLink
                 key={href}
                 href={href}
+                prefetch={href === "/compare" ? false : undefined}
                 aria-current={current ? "page" : undefined}
                 className="type-label-sm inline-flex min-h-11 items-center gap-2 rounded-sm max-md:px-4 max-md:hover:bg-mist transition-colors hover:text-primary aria-[current=page]:text-primary md:type-label"
               >

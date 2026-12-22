@@ -6,6 +6,7 @@ from pathlib import Path
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 
 root = Path(__file__).resolve().parents[1]
 dist = root / "node_modules/pretendard/dist"
@@ -25,6 +26,13 @@ for record in font["name"].names:
 directory = root / "public/fonts"
 directory.mkdir(exist_ok=True)
 font.save(directory / "uilingo.woff2")
+# next/og needs a non-WOFF2 font. Keep this static weight on the server.
+assets = root / "src/assets"
+assets.mkdir(exist_ok=True)
+card_font = instantiateVariableFont(font, {"wght": 700}, inplace=False)
+card_font.flavor = None
+card_font.recalcTimestamp = False
+card_font.save(assets / "uilingo-card.ttf")
 license_text = (dist / "LICENSE.txt").read_text(encoding="utf-8")
 (directory / "OFL.txt").write_text("\n".join(line.rstrip() for line in license_text.splitlines()) + "\n", encoding="utf-8", newline="\n")
 print(len(font.getBestCmap()), "glyphs,", (directory / "uilingo.woff2").stat().st_size, "bytes")

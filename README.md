@@ -158,6 +158,12 @@ Remove-Item -LiteralPath $ca.FullName
 
 </details>
 
+## 검색과 링크 공유
+
+- 용어 상세의 **링크 복사**는 개인 검색어와 분류를 제외한 주소를 복사합니다. 비교 화면에서는 현재 추천 주제 또는 두 용어와 순서를 포함합니다.
+- 상세에는 [DefinedTerm](https://schema.org/DefinedTerm) 구조화 데이터와 한영 이름, 정의를 담은 1200×630 공유 이미지를 제공합니다. [Next.js ImageResponse](https://nextjs.org/docs/app/api-reference/functions/image-response)에서 쓸 서버용 글꼴은 본문 글꼴과 함께 생성합니다.
+- 공개 시 실제 HTTPS 도메인을 `SITE_URL`로 설정해 빌드하고 `/robots.txt`, `/sitemap.xml`, `/og/bottom-sheet`를 외부에서 확인하세요. 소유권을 확인한 뒤 검색 서비스에 사이트맵을 제출할 수 있습니다. 즐겨찾기는 색인 대상에서 제외했습니다.
+
 ## 브라우저 테스트
 
 [uv](https://docs.astral.sh/uv/)로 Python 3.11과 Playwright를 실행합니다. 호환되는 브라우저가 있으면 설치 단계는 생략합니다.
