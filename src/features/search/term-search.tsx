@@ -8,6 +8,7 @@ import { DictionarySearch } from "./dictionary-search";
 import { rememberSearch } from "./recent-searches";
 import { categories, type CategoryId } from "@/data/categories";
 import { createTermSearch, termsHref, type SearchData } from "@/lib/search";
+import { BackToTop } from "./list-position";
 import { ResultList } from "./result-list";
 import { useSearchConditions } from "./use-search-conditions";
 
@@ -39,6 +40,7 @@ export function TermSearch({ data, example }: TermSearchProps) {
     const href = termsHref(value, filter);
     if (window.location.pathname + window.location.search !== href) {
       window.history.replaceState(null, "", href);
+      if (window.scrollY > window.innerHeight / 2) window.scrollTo(0, 0);
     }
   }
 
@@ -105,6 +107,7 @@ export function TermSearch({ data, example }: TermSearchProps) {
           </div>
         )}
       </section>
+      {matches.length > 2 && <BackToTop />}
       {!matches.length && suggestions.length > 0 && (
         <section className="grid gap-2" aria-label="비슷한 검색어">
           <h2 className="type-h3">이 용어를 찾으셨나요?</h2>

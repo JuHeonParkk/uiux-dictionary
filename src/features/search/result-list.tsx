@@ -9,6 +9,7 @@ import { categories, type CategoryId } from "@/data/categories";
 import { TermPreview } from "@/features/term-preview/term-preview";
 import { matchRange, termsHref, type SearchTerm } from "@/lib/search";
 import { cn } from "@/lib/utils";
+import { rememberPosition, useListPosition } from "./list-position";
 import { rememberSearch } from "./recent-searches";
 
 function Highlight({ text, query }: { text: string; query: string }) {
@@ -42,9 +43,15 @@ const ResultCard = memo(function ResultCard({ term, query, category, mode, listI
   return (
     <li className={cn("grid min-w-0", !compact && "gap-2 only:col-span-full md:row-span-3 md:grid-rows-subgrid")}>
       <PageLink
+        data-term={term.slug}
         href={termsHref(query, category, term.slug)}
         prefetch={false}
-        onClick={() => rememberSearch(query)}
+        onClick={(event) => {
+          rememberSearch(query);
+          if (!compact && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            rememberPosition(event.currentTarget, term.slug);
+          }
+        }}
         aria-labelledby={`${listId}-${term.slug}`}
         className={cn(
           "group grid min-w-0 gap-2 rounded-lg transition-colors",
@@ -102,6 +109,7 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
   const list = useRef<HTMLUListElement>(null);
   const focusNext = useRef<number | null>(null);
   const visible = items.slice(0, limit);
+  useListPosition(list, items, limit, setLimit, compact);
 
   useEffect(() => {
     if (focusNext.current !== null) {
@@ -125,7 +133,7 @@ export const ResultList = memo(function ResultList({ items, query, category, mod
   }
 
   return (
-    <ul ref={list} className={cn("@container/list grid min-w-0", compact ? "divide-y" : "gap-6 md:grid-cols-2")}>
+    <ul ref={list} data-visible={visible.length} className={cn("@container/list grid min-w-0", compact ? "divide-y" : "gap-6 md:grid-cols-2")}>
       {visible.map((term, index) => (
         <ResultCard key={term.slug} term={term} query={query} category={category}
           mode={mode} listId={listId} defer={index >= initialCount} />
