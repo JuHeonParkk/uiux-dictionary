@@ -1,7 +1,7 @@
 """Check the running UIlingo release on localhost with Chromium, Firefox and WebKit."""
 
 import argparse
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
 
 from playwright.sync_api import expect, sync_playwright
@@ -52,11 +52,51 @@ def verify_routes(page, origin):
     print(f"Verified {len(urls)} canonical routes and {len(prompts)} unique prompts.", flush=True)
 
 
+def verify_comparisons(page):
+    page.set_viewport_size({"width": 1280, "height": 960})
+    nav = page.get_by_role("navigation", name="비교 주제")
+    topics = nav.get_by_role("link")
+    expect(topics).to_have_count(8)
+    expect(page.locator("header [aria-current=page]")).to_have_css("color", "rgb(51, 79, 225)")
+    for selector in ("header a[href='/']", "main", "h1", "footer .type-wordmark"):
+        assert page.locator(selector).first.bounding_box()["x"] == 228
+    assert nav.bounding_box()["width"] == 824
+    seen = set()
+    for topic in topics.all():
+        href = topic.get_attribute("href")
+        topic.click()
+        expect(topic).to_have_attribute("aria-current", "page")
+        expect(topic).to_have_css("background-color", "rgb(233, 238, 255)")
+        expect(page).to_have_url(urljoin(page.url, href))
+        terms = page.locator("main a[href^='/terms/']")
+        expect(terms).to_have_count(2)
+        slugs = [link.get_attribute("href").split("/")[-1] for link in terms.all()]
+        assert href == "/compare?pair=" + "-".join(slugs)
+        expect(page.get_by_role("list", name="출처").get_by_role("link")).to_have_count(2)
+        previews = page.locator("main figure > svg")
+        expect(previews).to_have_count(2)
+        assert previews.first.bounding_box()["y"] == previews.last.bounding_box()["y"]
+        for preview in previews.all():
+            preview.scroll_into_view_if_needed()
+            expect(preview).to_have_attribute("data-active", "")
+            page.wait_for_function("svg => svg.getAnimations({subtree:true}).length > 0", arg=preview.element_handle())
+        prompt = page.get_by_role("heading", name="AI에게 이렇게 말해 보세요").locator("..").locator("p").inner_text()
+        assert prompt.strip() and prompt not in seen
+        seen.add(prompt)
+    nav.get_by_role("link", name="토스트와 스낵바").click()
+    page.get_by_role("link", name="스낵바 상세 보기").click()
+    expect(page.get_by_role("heading", level=1)).to_contain_text("스낵바")
+    page.get_by_role("link", name="토스트와 스낵바 비교").click()
+    expect(nav.get_by_role("link", name="토스트와 스낵바")).to_have_attribute("aria-current", "page")
+
+
 def verify_journey(page):
     page.goto("/", wait_until="networkidle")
     field = page.get_by_role("combobox", name="용어 검색")
+    expect(field).to_have_attribute("aria-keyshortcuts", "/ Control+k Meta+k")
     field.fill("아래에서 올라오는 패널")
     expect(field).to_have_value("아래에서 올라오는 패널")
+    expect(field).to_have_attribute("aria-expanded", "true")
     field.press("Enter")
     expect(page.get_by_role("region", name="검색 결과 1개")).to_be_visible()
     page.get_by_role("link", name="바텀 시트 Bottom Sheet").click()
@@ -93,6 +133,7 @@ if __name__ == "__main__":
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 verify_journey(page)
+                verify_comparisons(page)
                 check_suggestions(page)
                 check_practices(page)
                 check_detail(page)

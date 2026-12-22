@@ -34,7 +34,7 @@ npm run dev
 | 일상 표현, 한글·영문 이름, 별칭, 초성으로 검색 | [홈](http://localhost:3000) · [전체 용어](http://localhost:3000/terms) |
 | 검색어와 분류를 함께 적용 | [bottom sheet + 오버레이](http://localhost:3000/terms?q=bottom+sheet&category=overlay) |
 | 예제를 조작하고 AI 요청문 복사 | [바텀 시트](http://localhost:3000/terms/bottom-sheet) |
-| 두 용어의 동작과 용도 비교 | [바텀 시트와 드로어](http://localhost:3000/compare?pair=bottom-sheet-drawer) · [모달과 다이얼로그](http://localhost:3000/compare?pair=modal-dialog) |
+| 헷갈리는 두 용어의 동작과 용도 비교 | [용어 비교 8개 주제](http://localhost:3000/compare) |
 | 컴포넌트와 로딩 상태 확인 | [디자인 시스템](http://localhost:3000/design-system) · [로딩 미리보기](http://localhost:3000/design-system#loading) |
 
 ## 사전 사용법
@@ -52,6 +52,21 @@ npm run dev
 - **최근 검색어** — 검색을 제출하거나 예문·검색 결과를 선택하면 해당 브라우저에 최대 5개를 저장합니다. 빈 검색창에서 개별 또는 전체 삭제할 수 있습니다. 저장이 차단돼도 검색은 동작합니다.
 - **목록** — 검색어가 없으면 두 열 갤러리로, 좁은 화면에서는 한 열로 표시합니다. 처음 두 장을 렌더링하고 스크롤에 따라 여섯 장씩 추가합니다. 목록 끝의 버튼으로 남은 항목을 모두 펼칠 수 있습니다. 검색과 개수 집계에는 항상 전체 데이터를 사용합니다.
 - **움직임** — 화면에 들어온 예시는 자동으로 반복됩니다. 기기에서 동작 줄이기를 켜면 예시는 결과 장면에서 멈추고, 책장 넘김과 스켈레톤의 밝기 변화도 멈춥니다.
+
+### 용어 비교
+
+상세 화면의 비교 링크를 누르면 두 동작을 나란히 볼 수 있습니다. 각 주제에는 상황별 선택 기준, 두 요소를 구분해 요청하는 예문과 참고 출처가 있습니다. 주소의 `pair` 값으로 같은 비교 화면을 공유할 수 있습니다.
+
+| 비교 주제 | 무엇을 살펴볼까요? |
+| --- | --- |
+| [모달과 다이얼로그](http://localhost:3000/compare?pair=modal-dialog) | 창이 열린 동안 배경을 조작할 수 있는지 |
+| [바텀 시트와 드로어](http://localhost:3000/compare?pair=bottom-sheet-drawer) | 패널이 열리는 방향과 그 안에서 할 일 |
+| [토스트와 스낵바](http://localhost:3000/compare?pair=toast-snackbar) | 짧은 결과 안내와 실행 취소 같은 후속 동작 |
+| [체크박스와 라디오 버튼](http://localhost:3000/compare?pair=checkbox-radio-button) | 여러 항목을 동시에 선택할 수 있는지 |
+| [탭과 아코디언](http://localhost:3000/compare?pair=tabs-accordion) | 선택한 내용이 나타나는 위치 |
+| [툴팁과 팝오버](http://localhost:3000/compare?pair=tooltip-popover) | 설명만 읽는지, 그 안에서 버튼도 누르는지 |
+| [셀렉트와 드롭다운 메뉴](http://localhost:3000/compare?pair=select-dropdown-menu) | 값을 고르는지, 작업을 실행하는지 |
+| [로딩 스피너와 스켈레톤](http://localhost:3000/compare?pair=loading-spinner-skeleton) | 작업 진행 여부와 콘텐츠가 들어올 자리 |
 
 ## 개발 안내
 

@@ -95,7 +95,7 @@ export default async function TermPage({ params }: Props) {
           {topic && (
             <PageLink href={"/compare?pair=" + topic.pair}
               className="type-label inline-flex min-h-11 items-center gap-2 text-primary hover:underline">
-              {pairLabel(topic.terms.map((slug) => findTerm(slug)?.nameKo ?? slug))} 비교
+              {pairLabel(topic.cases.map(({ slug }) => findTerm(slug)?.nameKo ?? slug))} 비교
               <ArrowRight size={16} aria-hidden="true" />
             </PageLink>
           )}
